@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <title>Piro</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <!-- Íconos -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-tilt" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-18 12 12)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12a9 9 0 0 1 3-6.7M21 12a9 9 0 0 1-3 6.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v2H3zM7 11h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="18.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="18.5" r="1.6" fill="currentColor"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19.2" r="1.4" fill="currentColor"/></symbol>
+      <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4.5l-.6 4a2.5 2.5 0 0 1-4.3 1.3L14.5 16h-5l-1.6 1.8a2.5 2.5 0 0 1-4.3-1.3l-.6-4A4 4 0 0 1 7 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11v3M6.5 12.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17" cy="13.5" r="1" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ============ PANTALLA DE CONEXIÓN ============ -->
+  <section id="screen-connect" class="screen active">
+    <div class="connect-wrap">
+      <div class="connect-col">
+        <div class="brand">
+          <div class="brand-logo"><svg><use href="#i-car"/></svg></div>
+          <div>
+            <h1>Piro</h1>
+            <p class="muted">Control para tu carro con Raspberry Pi</p>
+          </div>
+        </div>
+
+        <form id="connect-form" class="card" autocomplete="off">
+          <label class="field">
+            <span>IP del carro</span>
+            <input id="in-ip" inputmode="decimal" placeholder="ej. 192.168.43.120" required />
+          </label>
+          <div class="row-2">
+            <label class="field">
+              <span>Puerto</span>
+              <input id="in-port" inputmode="numeric" value="8080" />
+            </label>
+            <label class="field">
+              <span>PIN (opcional)</span>
+              <input id="in-pin" inputmode="numeric" placeholder="—" />
+            </label>
+          </div>
+          <button class="btn primary big" type="submit" id="btn-connect">Conectar</button>
+          <p class="hint">La IP aparece en la pantallita OLED del carro al encenderlo.</p>
+        </form>
+      </div>
+
+      <div class="connect-col">
+        <div class="card grow">
+          <div class="card-head">
+            <h2>Carros</h2>
+            <button class="btn ghost" id="btn-scan" type="button"><svg><use href="#i-search"/></svg><span>Buscar</span></button>
+          </div>
+          <div id="scan-progress" class="progress hidden"><div></div></div>
+          <p id="scan-status" class="hint hidden"></p>
+          <ul id="car-list" class="car-list"></ul>
+          <p id="car-empty" class="hint">Aún no hay carros guardados. Escribe la IP o toca <b>Buscar</b> con el celular y el carro en la misma red (por ejemplo, el punto de acceso de tu celular).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PANTALLA DE CONTROL ============ -->
+  <section id="screen-control" class="screen">
+    <div class="video-wrap">
+      <img id="video" alt="" />
+      <div id="video-empty" class="video-empty">
+        <svg><use href="#i-camera"/></svg>
+        <span id="video-empty-text">Conectando cámara…</span>
+      </div>
+      <div id="dist-ring" class="dist-ring hidden"></div>
+    </div>
+
+    <!-- Barra superior -->
+    <header class="topbar">
+      <div class="tb-left">
+        <button class="icon-btn" id="btn-back" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+        <div class="car-title">
+          <strong id="car-name">Piro</strong>
+          <span class="status"><i id="status-dot" class="dot"></i><span id="status-text">Conectando…</span></span>
+        </div>
+      </div>
+      <div class="tb-center">
+        <div class="chip" id="chip-battery" title="Batería"><span class="batt"><i id="batt-fill"></i></span><span id="batt-text">--</span></div>
+        <div class="chip" id="chip-dist" title="Distancia al obstáculo">↔ <span id="dist-text">--</span></div>
+        <div class="chip hide-sm" title="Cuadros por segundo">FPS <span id="fps-text">--</span></div>
+        <div class="chip hide-sm" title="Temperatura del procesador">CPU <span id="temp-text">--</span></div>
+      </div>
+      <div class="tb-right">
+        <button class="icon-btn" id="btn-shot" aria-label="Captura"><svg><use href="#i-camera"/></svg></button>
+        <button class="icon-btn" id="btn-lights" aria-label="Luces"><svg><use href="#i-bulb"/></svg></button>
+        <button class="icon-btn" id="btn-settings" aria-label="Ajustes"><svg><use href="#i-gear"/></svg></button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <!-- Modos -->
+    <div class="modes" id="modes">
+      <button data-mode="manual" class="mode active">Manual</button>
+      <button data-mode="avoid" class="mode">Esquivar</button>
+      <button data-mode="line" class="mode">Línea</button>
+      <button data-mode="light" class="mode">Luz</button>
+    </div>
+
+    <!-- Joystick de manejo -->
+    <div class="pad pad-left">
+      <div class="joy" id="joy-drive"><div class="joy-knob"></div><span class="joy-label">MANEJO</span></div>
+    </div>
+
+    <!-- Centro inferior -->
+    <div class="bottom-center">
+      <div class="seg" id="speed-seg">
+        <button data-speed="1">1</button>
+        <button data-speed="2" class="active">2</button>
+        <button data-speed="3">3</button>
+      </div>
+      <button class="round horn" id="btn-horn" aria-label="Bocina"><svg><use href="#i-horn"/></svg></button>
+      <button class="round stop" id="btn-stop">STOP</button>
+      <div class="toggles">
+        <button class="toggle active" id="tg-safety" title="Freno anti-choque"><svg><use href="#i-shield"/></svg></button>
+        <button class="toggle" id="tg-tilt" title="Manejar inclinando el celular"><svg><use href="#i-tilt"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Joystick de cámara -->
+    <div class="pad pad-right">
+      <button class="icon-btn small cam-center" id="btn-cam-center" aria-label="Centrar cámara"><svg><use href="#i-center"/></svg></button>
+      <div class="joy joy-cam" id="joy-cam"><div class="joy-knob"></div><span class="joy-label">CÁMARA</span></div>
+    </div>
+
+    <!-- Panel de luces -->
+    <aside class="sheet" id="sheet-lights">
+      <div class="sheet-head"><h2>Luces</h2><button class="icon-btn" data-close><svg><use href="#i-close"/></svg></button></div>
+      <div class="sheet-body">
+        <div class="grid-modes" id="led-modes">
+          <button data-led="off">Apagadas</button>
+          <button data-led="solid">Fijas</button>
+          <button data-led="signals">Direccionales</button>
+          <button data-led="rainbow">Arcoíris</button>
+          <button data-led="breathe">Respirar</button>
+          <button data-led="police">Policía</button>
+          <button data-led="chase">Persecución</button>
+        </div>
+        <h3>Color</h3>
+        <div class="swatches" id="swatches"></div>
+        <h3>Brillo <span id="bright-val" class="muted"></span></h3>
+        <input type="range" id="in-bright" min="5" max="100" value="60" />
+      </div>
+    </aside>
+
+    <!-- Panel de ajustes -->
+    <aside class="sheet wide" id="sheet-settings">
+      <div class="sheet-head"><h2>Ajustes</h2><button class="icon-btn" data-close><svg><use href="#i-close"/></svg></button></div>
+      <div class="sheet-body">
+        <h3>Video</h3>
+        <div class="seg full" id="quality-seg">
+          <button data-q="low">Baja</button>
+          <button data-q="med">Media</button>
+          <button data-q="high">Alta</button>
+        </div>
+
+        <h3>Controles</h3>
+        <label class="switch"><input type="checkbox" id="opt-invert-cam" /><span>Invertir eje vertical de la cámara</span></label>
+        <label class="switch"><input type="checkbox" id="opt-invert-pan" /><span>Invertir eje horizontal de la cámara</span></label>
+        <label class="switch"><input type="checkbox" id="opt-vibrate" checked /><span>Vibrar al tocar botones</span></label>
+        <label class="field inline"><span>Sensibilidad de giro</span><input type="range" id="opt-turn" min="30" max="100" value="75" /></label>
+        <p class="hint"><svg class="inline-ico"><use href="#i-gamepad"/></svg> Puedes conectar un control Bluetooth: palanca izquierda maneja, derecha mueve la cámara, A = bocina, B = STOP, LB/RB = velocidad.</p>
+
+        <h3><svg class="inline-ico"><use href="#i-wifi"/></svg> Wi-Fi del carro</h3>
+        <p class="hint">Guarda aquí el punto de acceso de tu celular. La próxima vez que el carro encienda sin su Wi-Fi de siempre, se conectará solo a tu celular.</p>
+        <ul id="wifi-list" class="wifi-list"></ul>
+        <form id="wifi-form" class="card inner" autocomplete="off">
+          <div class="row-2">
+            <label class="field"><span>Nombre de la red (SSID)</span><input id="wifi-ssid" list="wifi-scan-list" required /></label>
+            <label class="field"><span>Contraseña</span><input id="wifi-pass" type="password" /></label>
+          </div>
+          <datalist id="wifi-scan-list"></datalist>
+          <label class="switch"><input type="checkbox" id="wifi-now" /><span>Conectarse ya (la app se desconectará)</span></label>
+          <div class="row-btns">
+            <button type="button" class="btn ghost" id="btn-wifi-scan"><svg><use href="#i-search"/></svg><span>Ver redes cercanas</span></button>
+            <button type="submit" class="btn primary">Guardar red</button>
+          </div>
+        </form>
+
+        <h3>Sistema</h3>
+        <div class="row-btns">
+          <button class="btn ghost" id="btn-reboot">Reiniciar carro</button>
+          <button class="btn danger" id="btn-poweroff">Apagar carro</button>
+        </div>
+        <div id="hw-info" class="hw-info"></div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "name": "Piro",
+  "port": 8080,
+  "pin": "",
+  "webRoot": "../app/www",
+
+  "i2cBus": 1,
+
+  "pca9685": { "address": 64, "frequency": 50 },
+
+  "motors": {
+    "leftFront":  { "forward": 1, "reverse": 0 },
+    "leftRear":   { "forward": 2, "reverse": 3 },
+    "rightFront": { "forward": 7, "reverse": 6 },
+    "rightRear":  { "forward": 5, "reverse": 4 },
+    "invertLeft": false,
+    "invertRight": false,
+    "swapSides": false,
+    "speedLevels": [0.4, 0.7, 1.0],
+    "minDuty": 600,
+    "watchdogMs": 700
+  },
+
+  "servos": [
+    { "name": "pan",  "channel": 8, "invert": true,  "min": 0,  "max": 180, "home": 90 },
+    { "name": "tilt", "channel": 9, "invert": false, "min": 80, "max": 180, "home": 90 }
+  ],
+
+  "buzzer": { "pin": 17, "activeHigh": true },
+
+  "ultrasonic": { "trigger": 27, "echo": 22 },
+
+  "lineSensors": { "left": 14, "center": 15, "right": 23, "activeHigh": true },
+
+  "leds": {
+    "driver": "spi",
+    "count": 8,
+    "spiBus": 0,
+    "spiDevice": 0,
+    "gpio": 18,
+    "order": "GRB"
+  },
+
+  "adc": {
+    "address": 72,
+    "vref": 3.3,
+    "lightLeftChannel": 0,
+    "lightRightChannel": 1,
+    "batteryChannel": 2
+  },
+
+  "battery": {
+    "multiplier": 3,
+    "full": 12.6,
+    "empty": 9.6,
+    "cutoff": 9.3
+  },
+
+  "oled": { "enabled": true, "address": 60, "height": 64 },
+
+  "camera": {
+    "source": "auto",
+    "usbDevice": "/dev/video0",
+    "idleStopMs": 8000,
+    "profiles": {
+      "low":  { "width": 320,  "height": 240, "fps": 15, "quality": 60 },
+      "med":  { "width": 640,  "height": 480, "fps": 20, "quality": 70 },
+      "high": { "width": 1280, "height": 720, "fps": 20, "quality": 75 }
+    },
+    "defaultProfile": "med",
+    "hflip": false,
+    "vflip": false
+  },
+
+  "autopilot": {
+    "avoidDistanceCm": 30,
+    "avoidSpeed": 0.45,
+    "lineSpeed": 0.35,
+    "lightSpeed": 0.4,
+    "lightDiffVolts": 0.15
+  }
+}

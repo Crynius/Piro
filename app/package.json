@@ -1,0 +1,18 @@
+{
+  "name": "pirover-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Android (Capacitor) para controlar el carro Piro",
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "serve": "node -e \"require('http').createServer((q,s)=>{const f=require('path').join('www',q.url==='/'?'index.html':q.url.split('?')[0]);require('fs').readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.end(d)})}).listen(5173,()=>console.log('http://localhost:5173'))\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}

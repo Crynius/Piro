@@ -31,8 +31,18 @@ if grep -q '"driver": *"ws281x"' config.json; then
 fi
 
 echo "==> Desactivando el servidor original de LAFVIN (se puede reactivar luego)"
-for svc in main-server.service; do
-  if systemctl list-unit-files | grep -q "^$svc"; then
+# Busca el servicio que corre el código del kit (/opt/Code) o que usa el puerto 5000
+SVCS="main-server.service"
+for f in /etc/systemd/system/*.service /lib/systemd/system/*.service; do
+  [[ -f "$f" ]] && grep -q "/opt/Code" "$f" && SVCS="$SVCS $(basename "$f")"
+done
+PID5000="$(ss -ltnpH 'sport = :5000' 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2 || true)"
+if [[ -n "$PID5000" ]]; then
+  U="$(ps -o unit= -p "$PID5000" 2>/dev/null | tr -d ' ' || true)"
+  [[ "$U" == *.service ]] && SVCS="$SVCS $U"
+fi
+for svc in $(echo $SVCS | tr ' ' '\n' | sort -u); do
+  if systemctl list-unit-files "$svc" >/dev/null 2>&1 && systemctl cat "$svc" >/dev/null 2>&1; then
     systemctl disable --now "$svc" || true
     echo "   $svc desactivado. Para volver a él: sudo systemctl enable --now $svc && sudo systemctl disable --now pirover"
   fi

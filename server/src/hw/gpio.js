@@ -38,7 +38,9 @@ export class Gpio {
       this.hasGpiod = true;
       try {
         const { stdout: ver } = await run('gpiodetect', ['--version']);
-        this.gpiodV2 = /v2\./.test(ver);
+        // primera línea: "gpiodetect (libgpiod) v1.6.3" o "... v2.1"
+        const m = /libgpiod\)\s*v(\d+)/.exec(ver) || /\bv(\d+)\.\d+/.exec(ver.split('\n')[0]);
+        this.gpiodV2 = m ? Number(m[1]) >= 2 : false;
       } catch {
         /* versión desconocida: asumimos v1 */
       }

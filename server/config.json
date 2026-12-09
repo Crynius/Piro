@@ -56,7 +56,7 @@
     "cutoff": 9.3
   },
 
-  "oled": { "enabled": true, "address": 60, "height": 64 },
+  "oled": { "enabled": true, "address": 60, "height": 32 },
 
   "camera": {
     "source": "auto",

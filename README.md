@@ -130,6 +130,7 @@ Los valores vienen del diseño Freenove 4WD, que es la base del kit LAFVIN (las 
 | La cámara se mueve al revés | Ajustes de la app › Invertir eje (o `servos[].invert`) |
 | La batería marca un voltaje raro | mide con multímetro y ajusta `battery.multiplier` |
 | Los LEDs no prenden en Pi 3/4 | prueba `leds.driver: "ws281x"` (usa GPIO18) y reinstala |
+| La pantallita OLED se ve rara | `oled.height`: 32 o 64 según tu pantalla |
 | Pines distintos | `buzzer.pin`, `ultrasonic`, `lineSensors` (números BCM) |
 
 Para comparar con los pines del kit original:

@@ -1,5 +1,13 @@
 # Piro
 
+## 📱 Descargar la app (Android)
+
+<img src="docs/Piro_QR.png" width="220" alt="QR para descargar Piro.apk">
+
+Escanea el QR con la cámara del celular o abre: **https://github.com/Crynius/piro/releases/latest/download/Piro.apk**
+
+Al abrir el archivo, Android pedirá permitir "instalar apps desconocidas": acéptalo e instala.
+
 App Android + servidor en Node.js para manejar un carro robot con Raspberry Pi desde el celular, conectándolo al punto de acceso (hotspot) del propio celular. Está pensada para el kit **LAFVIN 4WD Smart Car** (y kits parecidos tipo Freenove), pero todo se ajusta en un archivo de configuración.
 
 ## Qué trae

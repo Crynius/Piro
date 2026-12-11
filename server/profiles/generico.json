@@ -1,0 +1,20 @@
+{
+  "profileName": "Genérico (puente H: TB6612, L298N o DRV8833)",
+  "motorDriver": "hbridge",
+  "hbridge": {
+    "type": "tb6612",
+    "left":  { "in1": 5,  "in2": 6,  "pwm": 12 },
+    "right": { "in1": 20, "in2": 21, "pwm": 13 },
+    "standby": 16,
+    "pwmFrequency": 1000
+  },
+  "motors": {
+    "invertLeft": false,
+    "invertRight": false,
+    "swapSides": false,
+    "minDuty": 900
+  },
+  "servos": [],
+  "oled": { "enabled": false },
+  "battery": { "multiplier": 3, "full": 8.4, "empty": 6.6, "cutoff": 6.3 }
+}

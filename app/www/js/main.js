@@ -325,7 +325,13 @@ function applyState(s) {
   $('#car-name').textContent = s.name + (s.sim ? ' (simulación)' : '');
   $$('#speed-menu button').forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === s.speedLevel));
   $('#speed-label').textContent = SPEED_NAMES[s.speedLevel] || `Nivel ${s.speedLevel}`;
+  // lo que el perfil del carro no tiene, no se muestra
+  const hasCam = s.servoLimits && Object.keys(s.servoLimits).length > 0;
+  $('#dpad').classList.toggle('hidden', !hasCam);
+  $$('[data-calib="swapCam"], [data-calib="invertPan"], [data-calib="invertTilt"]').forEach((i) => i.closest('label').classList.toggle('hidden', !hasCam));
   if (s.calib) {
+    $('.wheels').classList.toggle('hidden', s.calib.wheels === 2);
+    $('.wheels').previousElementSibling.classList.toggle('hidden', s.calib.wheels === 2);
     $$('[data-calib]').forEach((i) => (i.checked = !!s.calib[i.dataset.calib]));
     if (resetCamOnState && s.servos) {
       cam.pan = s.servos.pan ?? 90;
@@ -356,7 +362,7 @@ function applyState(s) {
   const names = { motors: 'Motores', leds: 'LEDs', adc: 'Batería/ADC', oled: 'Pantalla OLED', gpio: 'Sensores GPIO', wifi: 'Wi-Fi (nmcli)' };
   $('#hw-info').innerHTML = Object.entries(names)
     .map(([k, label]) => `<span class="${hw[k] ? 'ok' : 'no'}">${label}</span>`)
-    .join('') + `<span>v${s.version}</span>`;
+    .join('') + `<span>v${s.version}</span>` + (s.profile ? `<span>${s.profile}</span>` : '');
   $('#banner').classList.toggle('hidden', !s.lowBattery);
   if (s.lowBattery) $('#banner').textContent = 'Batería baja: motores desactivados';
 }

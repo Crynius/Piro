@@ -12,7 +12,8 @@
 |---|---|
 | **LAFVIN 4WD Smart Car** (Raspberry Pi) | ✅ Probado |
 | **Freenove 4WD Smart Car** y clones con la misma placa (chip PCA9685, 4 motores, 2 servos de cámara) | ✅ Debería funcionar (misma placa) |
-| Kits con otra placa de motores (L298N, TB6612, SunFounder Robot HAT…) | ⏳ Todavía no; se pueden ir agregando |
+| **Carro genérico** (chasis de Temu/AliExpress + puente H **TB6612**, **L298N** o **DRV8833**) | 🧪 Perfil genérico, sin probar todavía en un carro real |
+| Kits con placas propias (SunFounder Robot HAT, Yahboom…) | ⏳ Todavía no; se pueden ir agregando |
 
 Raspberry Pi **3, 4 o 5** con Raspberry Pi OS **Bookworm o más nuevo**.
 
@@ -68,6 +69,75 @@ curl -sSL https://raw.githubusercontent.com/Crynius/Piro/main/install.sh | sudo 
 3. La primera vez prueba con las **ruedas en el aire** y en velocidad **Lento**. Si alguna rueda gira al revés, arréglalo en **Ajustes › Calibración**.
 
 ---
+
+## 🛠️ Arma tu propio carro (perfil genérico)
+
+Para un chasis genérico (2WD o 4WD con los motores amarillos **TT**) necesitas:
+
+| Pieza | Recomendado | Notas |
+|---|---|---|
+| Raspberry Pi | Pi 3B+, 4 o 5 | |
+| Puente H | **TB6612FNG** (mejor), DRV8833, o L298N | El L298N es el más común pero pierde ~2 V y el carro va más lento |
+| Baterías para motores | 2 × 18650 (7,4 V) con su porta pilas | |
+| Alimentación de la Pi | Regulador **step-down 5 V / 3 A** (o un power bank) | Así la Pi no se reinicia cuando arrancan los motores |
+| Cámara (opcional) | Raspberry Pi Camera Module v2/v3 o webcam USB | |
+| Distancia (opcional) | HC-SR04 | ⚠️ Su pin ECHO da 5 V: pon un divisor (1 kΩ + 2 kΩ) antes de GPIO22 |
+| Línea (opcional) | 3 sensores infrarrojos | |
+| Luces (opcional) | Tira WS2812 de 8 LEDs | Datos a GPIO10 (MOSI) |
+
+En un 4WD conecta **los dos motores de cada lado en paralelo**: el puente H solo maneja "lado izquierdo" y "lado derecho".
+
+**Une siempre el GND (negativo) de la batería de motores con un GND de la Raspberry.**
+
+### Conexiones
+
+Los números son **GPIO** (no el número de pin físico). La velocidad sale por **GPIO12** y **GPIO13**.
+
+**TB6612FNG**
+
+| TB6612 | Raspberry Pi |
+|---|---|
+| PWMA | GPIO12 |
+| AIN1 / AIN2 | GPIO5 / GPIO6 |
+| PWMB | GPIO13 |
+| BIN1 / BIN2 | GPIO20 / GPIO21 |
+| STBY | GPIO16 |
+| VCC | 3,3 V |
+| VM | + batería de motores |
+| GND | GND (común) |
+| A01/A02 → motores izquierdos · B01/B02 → motores derechos | |
+
+**L298N** (quita los puentes/jumpers de ENA y ENB)
+
+| L298N | Raspberry Pi |
+|---|---|
+| ENA | GPIO12 |
+| IN1 / IN2 | GPIO5 / GPIO6 |
+| ENB | GPIO13 |
+| IN3 / IN4 | GPIO20 / GPIO21 |
+| 12V | + batería de motores |
+| GND | GND (común) |
+| OUT1/OUT2 → izquierdos · OUT3/OUT4 → derechos | |
+
+**DRV8833**
+
+| DRV8833 | Raspberry Pi |
+|---|---|
+| AIN1 / AIN2 | GPIO12 / GPIO6 |
+| BIN1 / BIN2 | GPIO13 / GPIO21 |
+| VCC/VM | + batería de motores (máx. 10 V) |
+| GND | GND (común) |
+
+Otros (todos los perfiles): bocina activa → GPIO17 · HC-SR04 TRIG → GPIO27, ECHO → GPIO22 (con divisor) · infrarrojos → GPIO14, 15 y 23.
+
+### Instalar con el perfil genérico
+El instalador pregunta qué placa tienes. O directo:
+```
+curl -sSL https://raw.githubusercontent.com/Crynius/Piro/main/install.sh | sudo bash -s -- --solo --perfil=generico --puente=tb6612
+```
+(`--puente=l298n` o `--puente=drv8833` según el tuyo). Después **reinicia** (`sudo reboot`): el instalador activa la velocidad por hardware en GPIO12/13.
+
+Si al manejar algún lado va al revés: **Ajustes › Calibración** en la app. Si usas otros pines, cámbialos en `server/profiles/generico.json`.
 
 ## Modos: solo Piro o compartido
 

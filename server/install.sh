@@ -22,12 +22,17 @@ STATE=/var/lib/piro
 mkdir -p "$STATE"
 
 MODE=""
+PROFILE=""
+BRIDGE=""
 for a in "$@"; do
   case "$a" in
     --solo) MODE=solo ;;
     --compartido|--shared) MODE=compartido ;;
+    --perfil=*) PROFILE="${a#*=}" ;;
+    --puente=*) BRIDGE="${a#*=}" ;;
   esac
 done
+LOCAL_CFG="$DIR/config.local.json"
 
 # ---------- ¿el carro ya trae otro programa? ----------
 KIT_UNIT=""
@@ -67,6 +72,43 @@ if [[ -z "$MODE" ]]; then
   fi
 fi
 echo "$MODE" > "$STATE/mode"
+
+# ---------- perfil de hardware ----------
+# lafvin   = placa con chip PCA9685 (LAFVIN, Freenove y clones)
+# generico = chasis con puente H (TB6612, L298N o DRV8833) conectado directo a la Raspberry
+if [[ -z "$PROFILE" && -f "$LOCAL_CFG" ]]; then
+  PROFILE="$(grep -o '"profile": *"[^"]*"' "$LOCAL_CFG" 2>/dev/null | sed 's/.*"\([^"]*\)"$/\1/' || true)"
+fi
+if [[ -z "$PROFILE" ]]; then
+  if [[ "$HAS_KIT" == yes ]] || { command -v i2cget >/dev/null && i2cget -y 1 0x40 0x00 >/dev/null 2>&1; }; then
+    PROFILE=lafvin
+  else
+    PROFILE=generico
+  fi
+  if [[ -r /dev/tty ]]; then
+    echo
+    echo "¿Qué placa controla los motores de tu carro?"
+    echo "  1) Placa del kit con chip PCA9685 (LAFVIN, Freenove y parecidas)"
+    echo "  2) Puente H conectado directo a la Raspberry (TB6612, L298N o DRV8833)"
+    def=1; [[ "$PROFILE" == generico ]] && def=2
+    read -r -p "Elige 1 o 2 [$def]: " ans < /dev/tty || true
+    case "${ans:-$def}" in 2) PROFILE=generico ;; *) PROFILE=lafvin ;; esac
+  fi
+fi
+if [[ "$PROFILE" == generico && -z "$BRIDGE" ]]; then
+  BRIDGE="$(grep -o '"type": *"[^"]*"' "$LOCAL_CFG" 2>/dev/null | head -1 | sed 's/.*"\([^"]*\)"$/\1/' || true)"
+  if [[ -z "$BRIDGE" ]]; then
+    BRIDGE=tb6612
+    if [[ -r /dev/tty ]]; then
+      echo
+      echo "¿Qué puente H tienes?"
+      echo "  1) TB6612FNG   2) L298N   3) DRV8833"
+      read -r -p "Elige 1, 2 o 3 [1]: " ans < /dev/tty || true
+      case "${ans:-1}" in 2) BRIDGE=l298n ;; 3) BRIDGE=drv8833 ;; *) BRIDGE=tb6612 ;; esac
+    fi
+  fi
+fi
+
 echo "==> Instalando Piro desde $DIR (modo: $MODE)"
 
 # ---------- dependencias ----------
@@ -83,6 +125,25 @@ fi
 echo "==> Dependencias de Node (unos minutos la primera vez)"
 cd "$DIR"
 npm install --omit=dev
+
+echo "==> Perfil de hardware: $PROFILE${BRIDGE:+ ($BRIDGE)}"
+node -e "
+const fs=require('fs'); const p='$LOCAL_CFG';
+let c={}; try{c=JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){}
+c.profile='$PROFILE';
+if ('$BRIDGE') c.hbridge={...(c.hbridge||{}), type:'$BRIDGE'};
+fs.writeFileSync(p, JSON.stringify(c,null,2));
+"
+
+NEED_REBOOT=no
+if [[ "$PROFILE" == generico ]]; then
+  BOOTCFG=/boot/firmware/config.txt; [[ -f "$BOOTCFG" ]] || BOOTCFG=/boot/config.txt
+  if [[ -f "$BOOTCFG" ]] && ! grep -q "^dtoverlay=pwm-2chan" "$BOOTCFG"; then
+    echo "==> Activando PWM por hardware en GPIO12 y GPIO13 (velocidad de los motores)"
+    printf '\n[all]\n# Piro: velocidad de los motores (puente H)\ndtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4\n' >> "$BOOTCFG"
+    NEED_REBOOT=yes
+  fi
+fi
 
 if grep -q '"driver": *"ws281x"' config.json; then
   npm install rpi-ws281x-native || echo "   No se pudo instalar rpi-ws281x-native; los LEDs quedarán apagados."
@@ -170,6 +231,11 @@ else
   echo "  Para volver al programa del kit: botón en Ajustes de la app, o apaga y prende el carro."
 fi
 echo "  Cambiar de modo:   sudo bash $DIR/install.sh --solo   (o --compartido)"
+echo "  Cambiar de placa:  sudo bash $DIR/install.sh --perfil=generico --puente=l298n   (o --perfil=lafvin)"
 echo "  Quitar Piro:       sudo bash $DIR/uninstall.sh"
 echo
-echo "Si I2C o SPI se acaban de activar, reinicia una vez:  sudo reboot"
+if [[ "$NEED_REBOOT" == yes ]]; then
+  echo "IMPORTANTE: reinicia ahora para activar la velocidad de los motores:  sudo reboot"
+else
+  echo "Si I2C o SPI se acaban de activar, reinicia una vez:  sudo reboot"
+fi

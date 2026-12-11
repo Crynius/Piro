@@ -9,6 +9,7 @@ import { log, run, clamp } from './util.js';
 import { openI2c, probe } from './hw/i2c.js';
 import { PCA9685 } from './hw/pca9685.js';
 import { Motors } from './hw/motors.js';
+import { HBridgeMotors } from './hw/hbridge.js';
 import { Servos } from './hw/servos.js';
 import { Gpio } from './hw/gpio.js';
 import { Buzzer, Ultrasonic, LineSensors } from './hw/sensors.js';
@@ -37,20 +38,31 @@ function deepMerge(base, extra) {
   }
   return base;
 }
+let local = {};
 try {
-  if (fs.existsSync(localPath)) deepMerge(cfg, JSON.parse(fs.readFileSync(localPath, 'utf8')));
+  if (fs.existsSync(localPath)) local = JSON.parse(fs.readFileSync(localPath, 'utf8'));
 } catch (e) {
   log.warn('config.local.json inválido:', e.message);
 }
+// Perfil de hardware: "lafvin" (placa con PCA9685, el de siempre) o "generico" (puente H directo)
+const PROFILE = String(local.profile || cfg.profile || 'lafvin');
+const profilePath = path.join(serverDir, 'profiles', `${PROFILE}.json`);
+if (fs.existsSync(profilePath)) deepMerge(cfg, JSON.parse(fs.readFileSync(profilePath, 'utf8')));
+else log.warn(`No existe el perfil "${PROFILE}", uso el de LAFVIN`);
+deepMerge(cfg, local);
+cfg.profile = PROFILE;
+log.info(`Perfil: ${cfg.profileName || PROFILE}`);
 const PORT = Number(process.env.PORT) || cfg.port || 8080;
 
 // ---------- hardware ----------
+const HBRIDGE = cfg.motorDriver === 'hbridge';
 const bus = argSim ? null : await openI2c(cfg.i2cBus ?? 1);
-const sim = argSim || !bus;
+// el perfil genérico no necesita I2C para moverse
+const sim = argSim || (!bus && !HBRIDGE);
 if (sim) log.warn('MODO SIMULACIÓN: no se mueve nada de verdad, solo se registran los comandos.');
 
 let pca = null;
-if (bus && probe(bus, cfg.pca9685.address)) {
+if (!HBRIDGE && bus && probe(bus, cfg.pca9685.address)) {
   try {
     pca = new PCA9685(bus, cfg.pca9685.address);
     pca.init(cfg.pca9685.frequency ?? 50);
@@ -59,13 +71,14 @@ if (bus && probe(bus, cfg.pca9685.address)) {
     log.error('PCA9685:', e.message);
     pca = null;
   }
-} else if (bus) {
+} else if (bus && !HBRIDGE) {
   log.warn('No se encontró el PCA9685 en I2C: motores y servos desactivados');
 }
 
-const motors = new Motors(pca, cfg.motors);
-const servos = new Servos(pca, cfg.servos);
 const gpio = await Gpio.create(sim);
+const motors = HBRIDGE ? new HBridgeMotors(gpio, cfg.motors, cfg.hbridge, sim) : new Motors(pca, cfg.motors);
+await motors.init?.();
+const servos = new Servos(pca, cfg.servos);
 const buzzer = new Buzzer(gpio, cfg.buzzer);
 const ultrasonic = new Ultrasonic(gpio, cfg.ultrasonic);
 const line = new LineSensors(gpio, cfg.lineSensors);
@@ -239,8 +252,9 @@ function fullState() {
     servoLimits: servos.limits,
     calib: calibState(),
     camera: { available: camera.available, source: camera.source, profile: camera.profile, profiles: camera.profiles },
+    profile: cfg.profileName || PROFILE,
     hw: {
-      motors: !!pca,
+      motors: HBRIDGE ? !!motors.ready || sim : !!pca,
       leds: !!leds.backend || sim,
       adc: hasAdc,
       oled: oled.ok,
@@ -257,10 +271,11 @@ function calibState() {
     invertLeft: !!cfg.motors.invertLeft,
     invertRight: !!cfg.motors.invertRight,
     swapSides: !!cfg.motors.swapSides,
-    invertLF: !!cfg.motors.leftFront.invert,
-    invertLR: !!cfg.motors.leftRear.invert,
-    invertRF: !!cfg.motors.rightFront.invert,
-    invertRR: !!cfg.motors.rightRear.invert,
+    wheels: motors.wheelCount,
+    invertLF: !!cfg.motors.leftFront?.invert,
+    invertLR: !!cfg.motors.leftRear?.invert,
+    invertRF: !!cfg.motors.rightFront?.invert,
+    invertRR: !!cfg.motors.rightRear?.invert,
     swapCam: !!cfg.servosSwapped,
     invertPan: !!pan?.userInvert,
     invertTilt: !!tilt?.userInvert,
@@ -272,7 +287,7 @@ function applyCalib(c) {
   motors.stop();
   for (const k of ['invertLeft', 'invertRight', 'swapSides']) if (k in c) cfg.motors[k] = !!c[k];
   const WHEEL = { invertLF: 'leftFront', invertLR: 'leftRear', invertRF: 'rightFront', invertRR: 'rightRear' };
-  for (const [k, w] of Object.entries(WHEEL)) if (k in c) cfg.motors[w].invert = !!c[k];
+  for (const [k, w] of Object.entries(WHEEL)) if (k in c && cfg.motors[w]) cfg.motors[w].invert = !!c[k];
   if ('swapCam' in c && !!c.swapCam !== !!cfg.servosSwapped) {
     // intercambia qué servo físico es "pan" y cuál "tilt" (sus límites viajan con él)
     for (const sv of cfg.servos) sv.name = sv.name === 'pan' ? 'tilt' : sv.name === 'tilt' ? 'pan' : sv.name;
@@ -285,7 +300,8 @@ function applyCalib(c) {
     if (sv) sv.userInvert = !!c[key];
   }
   servos.home();
-  const local = {
+  const saved = {
+    profile: PROFILE,
     motors: {
       invertLeft: cfg.motors.invertLeft,
       invertRight: cfg.motors.invertRight,
@@ -299,7 +315,7 @@ function applyCalib(c) {
     servosSwapped: !!cfg.servosSwapped,
   };
   try {
-    fs.writeFileSync(localPath, JSON.stringify(local, null, 2));
+    fs.writeFileSync(localPath, JSON.stringify(saved, null, 2));
   } catch (e) {
     log.warn('No se pudo guardar la calibración:', e.message);
   }

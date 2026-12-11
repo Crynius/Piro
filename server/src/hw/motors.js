@@ -49,12 +49,19 @@ export class Motors {
       const min = this.cfg.minDuty ?? 0;
       return Math.sign(v) * (min + Math.abs(v) * (4095 - min));
     };
-    const dl = toDuty(left);
-    const dr = toDuty(right);
+    this.output(toDuty(left), toDuty(right));
+  }
+
+  /** Envía la potencia (-4095..4095) a cada lado. Los perfiles con otra placa la reemplazan. */
+  output(dl, dr) {
     this.wheel('leftFront', dl);
     this.wheel('leftRear', dl);
     this.wheel('rightFront', dr);
     this.wheel('rightRear', dr);
+  }
+
+  get wheelCount() {
+    return 4;
   }
 
   wheel(name, duty) {

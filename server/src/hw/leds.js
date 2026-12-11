@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import { hexToRgb, hsvToRgb, log } from '../util.js';
 
-export const LED_MODES = ['off', 'solid', 'rainbow', 'breathe', 'police', 'chase', 'signals'];
+export const LED_MODES = ['off', 'solid', 'rainbow', 'breathe', 'police', 'chase', 'signals', 'scanner', 'strobe', 'twinkle', 'fire', 'wave', 'heartbeat', 'radar', 'battery'];
+const ANIMATED = LED_MODES.filter((m) => !['off', 'solid'].includes(m));
 
 /**
  * Tira de LEDs WS2812.
@@ -20,6 +21,13 @@ export class Leds {
     this.frame = 0;
     this.drive = { left: 0, right: 0 };
     this.braking = false;
+    this.sparkle = [];
+    this.sensors = { distance: null, battery: null };
+  }
+
+  /** Datos para los modos Radar y Batería. */
+  setSensors(distance, batteryPct) {
+    this.sensors = { distance, battery: batteryPct };
   }
 
   async init(sim) {
@@ -65,7 +73,7 @@ export class Leds {
     if (brightness != null) this.brightness = Math.min(1, Math.max(0, Number(brightness)));
     clearInterval(this.timer);
     this.timer = null;
-    if (['rainbow', 'breathe', 'police', 'chase', 'signals'].includes(this.mode)) {
+    if (ANIMATED.includes(this.mode)) {
       this.timer = setInterval(() => this.render(), 40);
     }
     this.render();
@@ -128,6 +136,68 @@ export class Leds {
           if (fwd > 0.05) return [255, 255, 255];
           return [40, 40, 40];
         });
+        break;
+      }
+      case 'scanner': {
+        // luz que va y vuelve, con estela
+        const span = Math.max(1, n - 1);
+        const t = (f / 3) % (2 * span);
+        const pos = t <= span ? t : 2 * span - t;
+        px = px.map((_, i) => {
+          const k = Math.max(0, 1 - Math.abs(i - pos) / 1.6);
+          return base.map((c) => c * k * k);
+        });
+        break;
+      }
+      case 'strobe':
+        px = px.map(() => (f % 5 === 0 ? base : [0, 0, 0]));
+        break;
+      case 'twinkle': {
+        if (this.sparkle.length !== n) this.sparkle = new Array(n).fill(0);
+        this.sparkle = this.sparkle.map((v) => v * 0.82);
+        if (Math.random() < 0.35) this.sparkle[Math.floor(Math.random() * n)] = 1;
+        px = this.sparkle.map((k) => base.map((c) => c * k));
+        break;
+      }
+      case 'fire':
+        px = px.map(() => {
+          const k = 0.45 + Math.random() * 0.55;
+          return [255 * k, (40 + Math.random() * 90) * k, 0];
+        });
+        break;
+      case 'wave':
+        px = px.map((_, i) => ((i + Math.floor(f / 3)) % 3 === 0 ? base : base.map((c) => c * 0.08)));
+        break;
+      case 'heartbeat': {
+        const t = f % 30; // ~1,2 s por latido
+        const k = t < 3 ? 1 : t < 6 ? 0.25 : t < 9 ? 0.85 : Math.max(0.05, 0.85 - (t - 9) * 0.06);
+        px = px.map(() => base.map((c) => c * k));
+        break;
+      }
+      case 'radar': {
+        // verde lejos, amarillo a media distancia, rojo cerca; más LEDs cuanto más cerca
+        const d = this.sensors.distance;
+        if (d == null) {
+          px = px.map((_, i) => (i === Math.floor(f / 4) % n ? [0, 60, 0] : [0, 0, 0]));
+          break;
+        }
+        const near = Math.min(1, Math.max(0, (100 - d) / 85)); // 0 = 100 cm o más, 1 = 15 cm
+        const lit = Math.max(1, Math.round(near * n));
+        const color = d < 20 ? [255, 0, 0] : d < 50 ? [255, 160, 0] : [0, 255, 40];
+        const blinkOff = d < 15 && Math.floor(f / 2) % 2 === 0;
+        const mid = (n - 1) / 2;
+        px = px.map((_, i) => (!blinkOff && Math.abs(i - mid) < lit / 2 ? color : [0, 0, 0]));
+        break;
+      }
+      case 'battery': {
+        const p = this.sensors.battery;
+        if (p == null) {
+          px = px.map(() => (Math.floor(f / 10) % 2 ? [40, 40, 40] : [0, 0, 0]));
+          break;
+        }
+        const lit = Math.max(1, Math.round((p / 100) * n));
+        const color = p < 20 ? [255, 0, 0] : p < 50 ? [255, 160, 0] : [0, 255, 40];
+        px = px.map((_, i) => (i < lit ? color : [0, 0, 0]));
         break;
       }
       default:

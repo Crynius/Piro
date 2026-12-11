@@ -171,9 +171,19 @@
           <button data-led="breathe">Respirar</button>
           <button data-led="police">Policía</button>
           <button data-led="chase">Persecución</button>
+          <button data-led="scanner">Escáner</button>
+          <button data-led="strobe">Estrobo</button>
+          <button data-led="twinkle">Destellos</button>
+          <button data-led="fire">Fuego</button>
+          <button data-led="wave">Ola</button>
+          <button data-led="heartbeat">Latido</button>
+          <button data-led="radar">Radar</button>
+          <button data-led="battery">Batería</button>
         </div>
+        <p class="hint"><b>Radar</b>: verde lejos, rojo cerca de un obstáculo. <b>Batería</b>: muestra la carga con las luces.</p>
         <h3>Color</h3>
         <div class="swatches" id="swatches"></div>
+        <input type="range" class="hue" id="in-hue" min="0" max="360" value="200" aria-label="Elegir color" />
         <h3>Brillo <span id="bright-val" class="muted"></span></h3>
         <input type="range" id="in-bright" min="5" max="100" value="60" />
       </div>

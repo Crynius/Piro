@@ -399,6 +399,7 @@ function tickControls(immediate) {
   if (source && source !== 'touch') driveJoy.show(x, y);
   else if (!source && !driveJoy.active) driveJoy.show(0, 0);
   x *= (Number(prefs.turn) || 75) / 100;
+  if (source === 'touch') x *= 1 - 0.35 * Math.abs(y); // giros más suaves mientras avanza
   const moving = Math.abs(x) > 0.02 || Math.abs(y) > 0.02;
   const wasMoving = Math.abs(lastDriveSent.x) > 0.02 || Math.abs(lastDriveSent.y) > 0.02;
   if (carState?.mode === 'manual' && (moving || wasMoving)) {
@@ -422,6 +423,8 @@ function tickControls(immediate) {
     cx = (keys.has('arrowright') ? 1 : 0) - (keys.has('arrowleft') ? 1 : 0) || cx;
     cy = (keys.has('arrowup') ? 1 : 0) - (keys.has('arrowdown') ? 1 : 0) || cy;
   }
+  if (carState?.calib?.invertPan) cx = -cx;
+  if (carState?.calib?.invertTilt) cy = -cy;
   const rate = 90; // grados por segundo a tope
   const [pmin, pmax] = cam.limits.pan || [0, 180];
   const [tmin, tmax] = cam.limits.tilt || [0, 180];
@@ -613,14 +616,26 @@ for (const c of COLORS) {
   b.className = 'swatch';
   b.style.background = c;
   b.dataset.color = c;
-  b.onclick = () => sendLed({ color: c, mode: ['off'].includes(carState?.leds.mode) ? 'solid' : undefined });
+  b.onclick = () => sendLed({ color: c, mode: ['off', 'rainbow', 'fire', 'police', 'radar', 'battery', 'signals'].includes(carState?.leds.mode) ? 'solid' : undefined });
   sw.appendChild(b);
 }
-const custom = document.createElement('label');
-custom.className = 'swatch custom';
-custom.innerHTML = '<input type="color" value="#00aaff" />';
-$('input', custom).oninput = (e) => sendLed({ color: e.target.value });
-sw.appendChild(custom);
+// Barra de color propia (el selector de color del sistema no funciona dentro de la app en Android)
+function hueToHex(h) {
+  const f = (n) => {
+    const k = (n + h / 60) % 6;
+    return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1))));
+  };
+  return '#' + [f(5), f(3), f(1)].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+const hue = $('#in-hue');
+let hueT;
+hue.oninput = () => {
+  const c = hueToHex(Number(hue.value));
+  hue.style.setProperty('--thumb', c);
+  clearTimeout(hueT);
+  hueT = setTimeout(() => sendLed({ color: c, mode: ['off', 'rainbow', 'fire', 'police', 'radar', 'battery', 'signals'].includes(carState?.leds.mode) ? 'solid' : undefined }), 50);
+};
+hue.style.setProperty('--thumb', hueToHex(Number(hue.value)));
 
 function sendLed(patch) {
   vibrate();

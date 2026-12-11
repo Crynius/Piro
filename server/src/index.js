@@ -125,7 +125,7 @@ const clients = new Set();
 
 setInterval(async () => {
   // sensores
-  if (clients.size || autopilot.active) {
+  if (clients.size || autopilot.active || leds.mode === 'radar') {
     await ultrasonic.measure();
     state.distance = ultrasonic.distance;
   }
@@ -144,6 +144,7 @@ setInterval(() => {
     applyDrive();
   }
   leds.setDrive(motors.left, motors.right);
+  leds.setSensors(state.distance, state.battery.pct);
 }, 100);
 
 let lastLowBeep = 0;
@@ -266,13 +267,11 @@ function applyCalib(c) {
     for (const sv of cfg.servos) sv.name = sv.name === 'pan' ? 'tilt' : sv.name === 'tilt' ? 'pan' : sv.name;
     cfg.servosSwapped = !!c.swapCam;
   }
+  // Invertir solo cambia hacia dónde mueve cada flecha (la app lo aplica); el rango del servo no cambia
   for (const [key, name] of [['invertPan', 'pan'], ['invertTilt', 'tilt']]) {
     if (!(key in c)) continue;
     const sv = cfg.servos.find((x) => x.name === name);
-    if (sv && !!sv.userInvert !== !!c[key]) {
-      sv.invert = !sv.invert;
-      sv.userInvert = !!c[key];
-    }
+    if (sv) sv.userInvert = !!c[key];
   }
   servos.home();
   const local = {

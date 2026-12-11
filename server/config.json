@@ -25,7 +25,7 @@
 
   "servos": [
     { "name": "pan",  "channel": 8, "invert": true,  "min": 0,  "max": 180, "home": 90 },
-    { "name": "tilt", "channel": 9, "invert": false, "min": 80, "max": 180, "home": 90 }
+    { "name": "tilt", "channel": 9, "invert": false, "min": 80, "max": 180, "home": 90, "userInvert": true }
   ],
 
   "buzzer": { "pin": 17, "activeHigh": true },

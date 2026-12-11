@@ -157,10 +157,10 @@ input:focus { border-color: var(--accent); }
 .mode.active { background: var(--accent-2); color: #1d1300; border-color: transparent; }
 
 .pad { position: absolute; bottom: calc(14px + var(--safe-b)); }
-.pad-left { left: calc(18px + var(--safe-l)); }
+.pad-left { left: calc(10px + var(--safe-l)); bottom: calc(18px + var(--safe-b)); }
 .pad-right { right: calc(18px + var(--safe-r)); display: flex; align-items: flex-end; gap: 10px; }
 .joy {
-  --size: min(42vh, 170px);
+  --size: min(56vh, 220px);
   width: var(--size); height: var(--size); border-radius: 50%; position: relative; touch-action: none;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.10) 70%, rgba(255, 255, 255, 0.16) 100%);
   border: 2px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(6px);
@@ -170,7 +170,7 @@ input:focus { border-color: var(--accent); }
 .joy::before { left: 50%; top: 12%; bottom: 12%; width: 1px; }
 .joy::after { top: 50%; left: 12%; right: 12%; height: 1px; }
 .joy-knob {
-  position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; margin: -21% 0 0 -21%; border-radius: 50%; z-index: 1;
+  position: absolute; left: 50%; top: 50%; width: 32%; height: 32%; margin: -16% 0 0 -16%; border-radius: 50%; z-index: 1; pointer-events: none;
   background: radial-gradient(circle at 35% 30%, #5fe3ff, var(--accent) 55%, #127c9c);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(43, 210, 255, 0.18);
   transition: transform 0.12s ease-out;
@@ -300,3 +300,16 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .dp.down { grid-column: 2; grid-row: 3; }
 .dp.down svg { transform: rotate(180deg); }
 .dpad .joy-label { bottom: -16px; }
+
+/* Barra de color para las luces */
+.hue {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 26px; border-radius: 13px; margin: 6px 0 4px;
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); outline: none;
+}
+.hue::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--thumb, #f00);
+  border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.hue::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--thumb, #f00); border: 3px solid #fff; }
+.grid-modes { grid-template-columns: repeat(3, 1fr); }
+.grid-modes button { padding: 10px 6px; font-size: 13px; }

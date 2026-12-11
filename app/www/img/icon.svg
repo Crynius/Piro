@@ -1,35 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3a0d05"/><stop offset="1" stop-color="#110302"/>
+      <stop offset="0" stop-color="#ff4a2e"/><stop offset="1" stop-color="#b3120a"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.42" cy="0.6" r="0.6">
-      <stop offset="0" stop-color="#ff5a14" stop-opacity="0.5"/><stop offset="1" stop-color="#ff5a14" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="fl" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ff2d0a" stop-opacity="0"/><stop offset="0.35" stop-color="#ff3d0a"/><stop offset="0.75" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffc23d"/>
+    <linearGradient id="fo" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff6a00"/><stop offset="0.6" stop-color="#ff9a14"/><stop offset="1" stop-color="#ffc83a"/>
     </linearGradient>
-    <linearGradient id="fi" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ff9a2e" stop-opacity="0"/><stop offset="0.6" stop-color="#ffb020"/><stop offset="1" stop-color="#fff2a8"/>
-    </linearGradient>
-    <linearGradient id="car" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffd24a"/><stop offset="0.5" stop-color="#ff8a1e"/><stop offset="1" stop-color="#e2420c"/>
+    <linearGradient id="fi" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffd23a"/><stop offset="1" stop-color="#fff4b0"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
-  <g transform="translate(-14 12)">
-  <!-- estela de llamas -->
-  <path d="M250 236 C190 200 150 214 96 176 C120 226 100 250 46 262 C110 270 128 300 92 336 C150 316 196 330 252 312 Z" fill="url(#fl)"/>
-  <path d="M252 252 C212 236 186 246 150 226 C164 256 150 270 118 278 C156 284 170 300 150 318 C190 306 220 312 254 300 Z" fill="url(#fi)"/>
-  <!-- carro de lado, mirando a la derecha -->
-  <path d="M206 318 v-52 c0-10 6-18 16-20 l52-10 34-42 c6-8 16-12 26-12 h46 c12 0 22 6 28 16 l30 46 30 8 c12 4 20 14 20 26 v40 c0 8-6 14-14 14 H220 c-8 0-14-6-14-14z" fill="url(#car)"/>
-  <path d="M320 194 h34 c6 0 10 2 13 7 l24 37 h-71 z M306 200 v38 h-38 l26-32 c3-4 8-6 12-6 z" fill="#2a0904"/>
-  <rect x="440" y="262" width="20" height="12" rx="6" fill="#fff2a8"/>
-  <circle cx="270" cy="334" r="34" fill="#160403"/><circle cx="270" cy="334" r="15" fill="#ff7a1a"/>
-  <circle cx="410" cy="334" r="34" fill="#160403"/><circle cx="410" cy="334" r="15" fill="#ff7a1a"/>
-  <!-- líneas de velocidad -->
-  <rect x="70" y="384" width="120" height="10" rx="5" fill="#ff7a1a" opacity="0.7"/>
-  <rect x="140" y="408" width="170" height="10" rx="5" fill="#ffb020" opacity="0.55"/>
+  <!-- llamita 🔥 -->
+  <path d="M262 58 C276 120 350 150 352 236 C354 300 312 346 256 346 C196 346 156 304 158 246 C160 196 192 170 206 132 C214 164 228 178 244 186 C236 140 240 96 262 58 Z" fill="url(#fo)"/>
+  <path d="M258 168 C268 208 312 226 312 278 C312 314 288 338 256 338 C222 338 198 314 200 284 C202 252 226 238 234 210 C240 226 248 234 256 238 C250 214 250 190 258 168 Z" fill="url(#fi)"/>
+  <!-- carrito (el mismo de antes) -->
+  <g transform="translate(256 300) scale(11) translate(-12 -12.5)">
+    <path d="M5 16V11l2-5h10l2 5v5z" fill="#2a0604"/>
+    <path d="M5 16V11l2-5h10l2 5v5M3 16h18v2H3zM7 11h10" fill="none" stroke="#2a0604" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M7.6 10.2l1.4-3.4h6l1.4 3.4z" fill="#ffb020"/>
+    <circle cx="7.5" cy="18.5" r="1.9" fill="#2a0604"/>
+    <circle cx="16.5" cy="18.5" r="1.9" fill="#2a0604"/>
+    <rect x="5.6" y="12.6" width="2.4" height="1.2" rx="0.6" fill="#fff4b0"/>
+    <rect x="16" y="12.6" width="2.4" height="1.2" rx="0.6" fill="#fff4b0"/>
   </g>
 </svg>

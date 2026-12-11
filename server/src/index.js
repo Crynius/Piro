@@ -252,6 +252,10 @@ function calibState() {
     invertLeft: !!cfg.motors.invertLeft,
     invertRight: !!cfg.motors.invertRight,
     swapSides: !!cfg.motors.swapSides,
+    invertLF: !!cfg.motors.leftFront.invert,
+    invertLR: !!cfg.motors.leftRear.invert,
+    invertRF: !!cfg.motors.rightFront.invert,
+    invertRR: !!cfg.motors.rightRear.invert,
     swapCam: !!cfg.servosSwapped,
     invertPan: !!pan?.userInvert,
     invertTilt: !!tilt?.userInvert,
@@ -262,6 +266,8 @@ function calibState() {
 function applyCalib(c) {
   motors.stop();
   for (const k of ['invertLeft', 'invertRight', 'swapSides']) if (k in c) cfg.motors[k] = !!c[k];
+  const WHEEL = { invertLF: 'leftFront', invertLR: 'leftRear', invertRF: 'rightFront', invertRR: 'rightRear' };
+  for (const [k, w] of Object.entries(WHEEL)) if (k in c) cfg.motors[w].invert = !!c[k];
   if ('swapCam' in c && !!c.swapCam !== !!cfg.servosSwapped) {
     // intercambia qué servo físico es "pan" y cuál "tilt" (sus límites viajan con él)
     for (const sv of cfg.servos) sv.name = sv.name === 'pan' ? 'tilt' : sv.name === 'tilt' ? 'pan' : sv.name;
@@ -275,7 +281,15 @@ function applyCalib(c) {
   }
   servos.home();
   const local = {
-    motors: { invertLeft: cfg.motors.invertLeft, invertRight: cfg.motors.invertRight, swapSides: cfg.motors.swapSides },
+    motors: {
+      invertLeft: cfg.motors.invertLeft,
+      invertRight: cfg.motors.invertRight,
+      swapSides: cfg.motors.swapSides,
+      leftFront: cfg.motors.leftFront,
+      leftRear: cfg.motors.leftRear,
+      rightFront: cfg.motors.rightFront,
+      rightRear: cfg.motors.rightRear,
+    },
     servos: cfg.servos,
     servosSwapped: !!cfg.servosSwapped,
   };

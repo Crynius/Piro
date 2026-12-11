@@ -14,7 +14,7 @@
     "leftFront":  { "forward": 1, "reverse": 0 },
     "leftRear":   { "forward": 2, "reverse": 3 },
     "rightFront": { "forward": 7, "reverse": 6 },
-    "rightRear":  { "forward": 5, "reverse": 4 },
+    "rightRear":  { "forward": 5, "reverse": 4, "invert": true },
     "invertLeft": false,
     "invertRight": true,
     "swapSides": false,

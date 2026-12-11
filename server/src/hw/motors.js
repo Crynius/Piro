@@ -58,8 +58,9 @@ export class Motors {
   }
 
   wheel(name, duty) {
-    if (this.sim) return;
     const w = this.cfg[name];
+    if (w.invert) duty = -duty; // rueda cableada al revés
+    if (this.sim) return;
     try {
       if (duty > 0) {
         this.pca.setDuty(w.reverse, 0);

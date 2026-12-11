@@ -313,3 +313,4 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .hue::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--thumb, #f00); border: 3px solid #fff; }
 .grid-modes { grid-template-columns: repeat(3, 1fr); }
 .grid-modes button { padding: 10px 6px; font-size: 13px; }
+.wheels { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }

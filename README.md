@@ -1,40 +1,111 @@
-# Piro
+# Piro 🔥
 
-## 📱 Descargar la app (Android)
+**Software libre y gratis para manejar tu carrito robot con Raspberry Pi desde el celular**, sin depender de la app de la marca del kit. Te conectas con el punto de acceso (hotspot) de tu propio celular: no necesitas Wi-Fi ni internet en casa.
 
-<img src="docs/Piro_QR.png" width="220" alt="QR para descargar Piro.apk">
+<img src="docs/Piro_QR.png" width="200" alt="QR para descargar Piro.apk">
 
-Escanea el QR con la cámara del celular o abre: **https://github.com/Crynius/piro/releases/latest/download/Piro.apk**
+**App Android:** escanea el QR o abre https://github.com/Crynius/Piro/releases/latest/download/Piro.apk
 
-Al abrir el archivo, Android pedirá permitir "instalar apps desconocidas": acéptalo e instala.
+## ¿Con qué carros funciona?
 
-App Android + servidor en Node.js para manejar un carro robot con Raspberry Pi desde el celular, conectándolo al punto de acceso (hotspot) del propio celular. Está pensada para el kit **LAFVIN 4WD Smart Car** (y kits parecidos tipo Freenove), pero todo se ajusta en un archivo de configuración.
+| Kit | Estado |
+|---|---|
+| **LAFVIN 4WD Smart Car** (Raspberry Pi) | ✅ Probado |
+| **Freenove 4WD Smart Car** y clones con la misma placa (chip PCA9685, 4 motores, 2 servos de cámara) | ✅ Debería funcionar (misma placa) |
+| Kits con otra placa de motores (L298N, TB6612, SunFounder Robot HAT…) | ⏳ Todavía no; se pueden ir agregando |
 
-## Qué trae
+Raspberry Pi **3, 4 o 5** con Raspberry Pi OS **Bookworm o más nuevo**.
 
-**App (APK)**
-- Video en vivo de la cámara a pantalla completa, en horizontal y sin barras del sistema
-- Joystick de manejo y joystick de cámara (paneo/inclinación) usables a la vez con dos dedos
-- 3 velocidades, bocina (mantener presionado) y botón STOP
-- Modos: Manual, Esquivar obstáculos, Seguir línea y Seguir luz
-- Luces: fijas, **direccionales** (blancas al avanzar, rojas al frenar, ámbar al girar), arcoíris, respirar, policía y persecución, con color y brillo
-- Telemetría: batería (% y voltios), distancia al obstáculo, FPS, temperatura de la Pi y latencia
-- **Freno anti-choque**: no deja avanzar si hay algo a menos de 15 cm
-- **Manejo inclinando el celular**
-- Soporte para **control Bluetooth** (palanca izquierda maneja, derecha mueve la cámara, A = bocina, B = STOP, LB/RB = velocidad)
-- Capturas de la cámara guardadas en la galería (Pictures/Piro)
-- Botón **Buscar** que encuentra el carro solo en la red del celular (también en el hotspot)
-- Guarda varios carros
-- **Wi-Fi del carro**: guardas en la Pi la red del hotspot de tu celular desde la app
-- Reiniciar y apagar la Raspberry desde la app
+Si tu kit trae otro programa (como LAFVIN), **Piro no lo borra**: puedes usar los dos.
 
-**Servidor (Raspberry Pi)**
-- Node.js puro; funciona en **Pi 3, Pi 4 y Pi 5** con Raspberry Pi OS Bookworm o más nuevo
-- Muestra la IP en la pantallita OLED
-- Se detiene solo si la app pierde conexión (vigilancia de 0,7 s) o si la batería está baja
-- La cámara solo se enciende cuando alguien mira (ahorra batería)
-- Modo simulación para probar todo en el PC sin carro
-- También sirve la misma app como página web: abre `http://IP-del-carro:8080` en cualquier navegador
+---
+
+## 🚀 Guía paso a paso (desde cero)
+
+### 1. Lo que necesitas
+- El carrito armado con su Raspberry Pi y las baterías cargadas
+- Una tarjeta microSD (16 GB o más)
+- Un PC (Windows, Mac o Linux) y tu celular Android
+
+> Si tu kit ya trae la tarjeta grabada (como LAFVIN), salta al paso 3.
+
+### 2. Grabar la tarjeta SD
+1. Descarga **Raspberry Pi Imager**: https://www.raspberrypi.com/software/
+2. Elige tu modelo de Raspberry, **Raspberry Pi OS (64-bit)** y tu tarjeta.
+3. Cuando pregunte por **personalizar / editar ajustes**:
+   - **Usuario y contraseña**: por ejemplo `pi` y una contraseña que recuerdes
+   - **Wi-Fi**: el **nombre y la contraseña del punto de acceso de tu celular**
+   - En la pestaña **Servicios**: activa **SSH** (con contraseña)
+4. Graba la tarjeta y ponla en la Raspberry.
+
+### 3. Prender y encontrar la IP del carro
+1. Activa el **punto de acceso** de tu celular (mejor en **2,4 GHz**) y deja los **datos móviles** prendidos.
+2. Prende el carro y espera 1 minuto.
+3. En el celular ve a *Ajustes › Punto de acceso › Dispositivos conectados*: ahí aparece `raspberrypi` con su **IP** (por ejemplo `10.158.238.196`). En kits con pantallita OLED también sale ahí.
+
+### 4. Entrar a la Raspberry desde el PC
+1. Conecta el PC **al mismo punto de acceso** del celular.
+2. Abre **PowerShell** (Windows) o **Terminal** (Mac/Linux) y escribe, con tu IP:
+   ```
+   ssh pi@10.158.238.196
+   ```
+3. Si pregunta *"Are you sure…"*, escribe `yes`. Luego la contraseña (no se ven las letras al escribir, es normal).
+   En kits con la tarjeta de fábrica la contraseña suele ser `raspberry` (o `admin`).
+4. Estás dentro cuando ves algo como `pi@raspberrypi:~ $`.
+
+### 5. Instalar Piro (una sola línea)
+Pega esto y Enter:
+```
+curl -sSL https://raw.githubusercontent.com/Crynius/Piro/main/install.sh | sudo bash
+```
+- Tarda de 5 a 15 minutos la primera vez.
+- Si tu kit ya trae su propio programa, te pregunta el **modo** (mira abajo). Si no, Piro queda arrancando solo.
+- Al terminar: `sudo reboot`
+
+### 6. ¡A manejar!
+1. Instala la app con el QR de arriba.
+2. Ábrela, escribe la IP del carro (o toca **Buscar**) y **Conectar**.
+3. La primera vez prueba con las **ruedas en el aire** y en velocidad **Lento**. Si alguna rueda gira al revés, arréglalo en **Ajustes › Calibración**.
+
+---
+
+## Modos: solo Piro o compartido
+
+| Modo | Al prender el carro | Para quién |
+|---|---|---|
+| **Solo** | Arranca Piro | Tu propio carro, o si no quieres usar el programa de la marca |
+| **Compartido** | Arranca el programa original del kit (p. ej. LAFVIN) | Si quieres seguir usando la app de la marca; Piro se activa desde la app con **Activar Piro** y vuelves con **Ajustes › Volver a…** |
+
+Cambiar de modo (en la Raspberry):
+```
+sudo bash ~/Piro/server/install.sh --solo
+sudo bash ~/Piro/server/install.sh --compartido
+```
+
+## Actualizar
+El mismo comando de instalar sirve para actualizar (conserva tu modo y tu calibración):
+```
+curl -sSL https://raw.githubusercontent.com/Crynius/Piro/main/install.sh | sudo bash
+```
+Y reinstala la app con el QR.
+
+## Quitar Piro
+```
+sudo bash ~/Piro/server/uninstall.sh
+sudo rm -rf ~/Piro
+sudo reboot
+```
+Si el kit tenía su programa original, vuelve a quedar como el principal.
+
+## Qué trae la app
+- Video en vivo, joystick fácil (centro donde pones el dedo, imán a los ejes) y flechas para la cámara
+- Velocidad **Lento / Normal / Rápido** (también para los modos automáticos)
+- Modos: **Manual, Esquivar obstáculos, Seguir línea, Seguir luz**
+- 15 modos de luces: direccionales, arcoíris, policía, fuego, escáner, **radar** (cambia de color según la distancia), **batería** y más, con barra de color
+- Batería, distancia, FPS, temperatura y latencia en pantalla
+- Freno anti-choque, manejo inclinando el celular y soporte para control Bluetooth
+- Capturas a la galería, varios carros guardados, botón Buscar
+- **Calibración** desde el celular (ruedas y cámara), Wi-Fi del carro, reiniciar y apagar
 
 ## Carpetas
 
@@ -52,7 +123,7 @@ Piro/
 
 ---
 
-## 1. Compilar el APK en tu PC
+## Compilar el APK tú mismo (opcional)
 
 Necesitas:
 - **Node.js 22 o más nuevo**: https://nodejs.org (la versión LTS)
@@ -79,53 +150,7 @@ Si tienes el celular conectado por USB con la depuración activada, también pue
 
 **Opción sin Android Studio:** este repositorio ya está en GitHub. El archivo `.github/workflows/build-apk.yml` compila el APK en la nube y lo deja en la pestaña *Actions* como "Piro-apk".
 
-## 2. Instalar el servidor en la Raspberry (sin quitar LAFVIN)
-
-Entra a la Raspberry por SSH (`ssh pi@IP-del-carro`) y ejecuta:
-
-```bash
-git clone https://github.com/Crynius/Piro.git
-cd Piro/server
-sudo bash install.sh
-sudo reboot        # solo la primera vez, para activar SPI
-```
-
-**El carro sigue arrancando con LAFVIN como siempre.** El instalador:
-- instala Node.js, `gpiod`, `i2c-tools` y `ffmpeg`
-- activa I2C y SPI (no afecta a LAFVIN)
-- crea el servicio `piro`, que **no** arranca solo
-- crea el servicio `piro-selector` (puerto 8081): siempre encendido, no toca el hardware; solo cambia entre LAFVIN y Piro cuando la app lo pide
-
-**Cambiar de modo**
-- **Activar Piro:** en la app Piro conéctate al carro. Si está en LAFVIN te pregunta "¿Activar Piro?". LAFVIN se pausa mientras usas Piro.
-- **Volver a LAFVIN:** Ajustes › **Volver a LAFVIN**, o simplemente **apaga y prende el carro**.
-- Si Piro no logra arrancar, el selector devuelve el carro a LAFVIN solo.
-
-**Quitar Piro del todo:**
-```bash
-sudo bash ~/Piro/server/uninstall.sh
-sudo rm -rf ~/Piro
-sudo reboot
-```
-
-Ver qué está pasando: `journalctl -u piro -f` y `journalctl -u piro-selector -f`
-
-## 3. Conectarlo al hotspot del celular
-
-La Raspberry tiene que conocer la red del punto de acceso de tu celular. Dos formas:
-
-**A. Desde la app (la más cómoda).** Con el carro conectado a tu Wi-Fi de casa, entra a ⚙ **Ajustes › Wi-Fi del carro**, escribe el nombre y la contraseña del hotspot de tu celular y toca **Guardar red**. La próxima vez que el carro encienda sin tu Wi-Fi de casa, se conectará solo al celular.
-
-**B. Al grabar la tarjeta SD.** En Raspberry Pi Imager, en "Configure wireless LAN" pon el nombre y la contraseña del hotspot.
-
-Luego:
-1. Activa el punto de acceso del celular.
-2. Enciende el carro y espera unos 30–60 s. La IP aparece en la pantalla OLED (y Android la muestra en *Punto de acceso › Dispositivos conectados*).
-3. Abre la app y toca **Buscar**, o escribe la IP y toca **Conectar**.
-
-Consejo: usa la banda de **2,4 GHz** en el hotspot si la Pi no lo ve.
-
-## 4. Ajustar a tu hardware (`server/config.json`)
+## Ajustes avanzados (`server/config.json`)
 
 Los valores vienen del diseño Freenove 4WD, que es la base del kit LAFVIN (las librerías del kit en `/opt/Code/Pi4/Server` tienen los mismos nombres: `Motor.py`, `ADC.py`, `Ultrasonic.py`…). **No pude probarlo con tu carro**, así que revisa esto la primera vez:
 
@@ -153,7 +178,7 @@ Otros ajustes útiles:
 - `motors.speedLevels`: potencia de las 3 velocidades
 - `camera.hflip` / `camera.vflip`: voltear la imagen
 
-## 5. Probar sin el carro (en tu PC)
+## Probar sin el carro (en tu PC)
 
 ```bash
 cd Piro/server

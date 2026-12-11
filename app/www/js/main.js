@@ -41,6 +41,7 @@ function renderCarList() {
     else items.push({ host: f.host, port: f.port, name: f.info.name, found: true });
     const it = items.find((i) => i.host === f.host && i.port === f.port);
     it.lafvin = !!f.info.viaSelector && f.info.mode !== 'piro';
+    it.kitName = f.info.mode === 'none' ? 'Piro apagado' : f.info.kitName;
   }
   $('#car-empty').classList.toggle('hidden', items.length > 0);
   for (const c of items) {
@@ -52,7 +53,7 @@ function renderCarList() {
       ${c.saved ? '<button class="ci-del" aria-label="Olvidar"><svg><use href="#i-close"/></svg></button>' : ''}
       <button class="btn primary">${c.lafvin ? 'Activar Piro' : 'Conectar'}</button>`;
     $('b', li).textContent = c.name || 'Piro';
-    $('small', li).textContent = `${c.host}:${c.port}${c.lafvin ? ' · en modo LAFVIN' : c.found ? ' · en línea' : ''}`;
+    $('small', li).textContent = `${c.host}:${c.port}${c.lafvin ? ` · usando ${c.kitName || 'su programa original'}` : c.found ? ' · en línea' : ''}`;
     $('.btn', li).onclick = () => connectTo({ host: c.host, port: c.port, pin: c.pin || '' });
     const del = $('.ci-del', li);
     if (del) {
@@ -176,13 +177,17 @@ async function connectTo({ host, port, pin }) {
   try {
     let [{ info, error }, sel] = await Promise.all([Car.probeDetailed(host, port, 3500), Car.probeSelector(host, SELECTOR_PORT, 3500)]);
 
-    // El carro está con el programa de LAFVIN: ofrecer activar Piro
+    // El carro está con su programa original (p. ej. LAFVIN) o Piro está apagado: ofrecer activar Piro
     if (!info && sel) {
       if (sel.mode === 'switching') return toast('El carro está cambiando de modo, espera unos segundos.', 'info', 3500);
-      const ok = confirm(
-        `${sel.name} está usando el programa de LAFVIN.\n\n` +
-          '¿Activar Piro? LAFVIN se pausa mientras usas Piro. Para volver toca "Volver a LAFVIN" en Ajustes, o apaga y prende el carro.'
-      );
+      const kit = sel.kitName || 'el programa del kit';
+      const ok =
+        sel.mode === 'none'
+          ? confirm(`Piro está apagado en ${sel.name}. ¿Encenderlo?`)
+          : confirm(
+              `${sel.name} está usando ${kit}.\n\n` +
+                `¿Activar Piro? ${kit} se pausa mientras usas Piro. Para volver toca "Volver a ${kit}" en Ajustes, o apaga y prende el carro.`
+            );
       if (!ok) return;
       btn.textContent = 'Activando Piro…';
       toast('Activando Piro… (unos 10 a 20 segundos)', 'info', 20000);
@@ -240,6 +245,19 @@ function startControl({ host, port, pin, info }) {
   car.addEventListener('tel', (e) => applyTelemetry(e.detail));
   car.addEventListener('toast', (e) => toast(e.detail.msg, e.detail.level));
   car.connect();
+
+  // ¿Este carro tiene un programa original al que se pueda volver?
+  const kitBtn = $('#btn-lafvin');
+  kitBtn.classList.add('hidden');
+  $('#kit-hint').classList.add('hidden');
+  Car.probeSelector(host, SELECTOR_PORT, 2500).then((sel) => {
+    if (!sel || !sel.hasKit) return;
+    kitBtn.textContent = `Volver a ${sel.kitName}`;
+    kitBtn.dataset.kit = sel.kitName;
+    kitBtn.classList.remove('hidden');
+    $('#kit-hint').textContent = `"Volver a ${sel.kitName}" deja el carro con su programa original. Apagar y prender el carro también lo devuelve, si está en modo compartido.`;
+    $('#kit-hint').classList.remove('hidden');
+  });
 
   clearInterval(loopTimer);
   loopTimer = setInterval(() => tickControls(false), 66);
@@ -732,15 +750,16 @@ async function system(action, question) {
 }
 $('#btn-lafvin').onclick = async () => {
   if (!car) return;
-  if (!confirm('¿Volver al programa de LAFVIN? La app Piro se desconectará del carro.')) return;
+  const kit = $('#btn-lafvin').dataset.kit || 'el programa del kit';
+  if (!confirm(`¿Volver a ${kit}? La app Piro se desconectará del carro.`)) return;
   const { host, pin } = car;
-  toast('Volviendo a LAFVIN…', 'info', 20000);
+  toast(`Volviendo a ${kit}…`, 'info', 20000);
   try {
     const r = await Car.setMode(host, SELECTOR_PORT, 'lafvin', pin);
     history.back();
-    toast(r.rebooting ? 'El carro se está reiniciando: en un minuto queda con LAFVIN.' : 'Listo: el carro volvió a LAFVIN.', 'info', 5000);
+    toast(r.rebooting ? `El carro se está reiniciando: en un minuto queda con ${kit}.` : `Listo: el carro volvió a ${kit}.`, 'info', 5000);
   } catch (e) {
-    toast(`No se pudo: ${e.message}. Apaga y prende el carro para volver a LAFVIN.`, 'error', 6000);
+    toast(`No se pudo: ${e.message}. Apaga y prende el carro para volver a ${kit}.`, 'error', 6000);
   }
 };
 

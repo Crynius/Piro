@@ -218,10 +218,14 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, {});
   try {
     if (url.pathname === '/api/info') {
+      const saved = readSaved();
+      const hasKit = sim || !!saved.unit || fs.existsSync('/opt/Code') || !!(await findLafvin());
       return send(res, 200, {
         app: 'piro-selector',
         name: cfg.name || 'Piro',
         version: VERSION,
+        hasKit,
+        kitName: cfg.kitName || (sim || fs.existsSync('/opt/Code') ? 'LAFVIN' : 'el programa del kit'),
         mode: busy ? 'switching' : await mode(),
         piroPort: PIRO_PORT,
         needsPin: !!cfg.pin,

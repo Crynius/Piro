@@ -104,6 +104,11 @@ const state = {
 const autopilot = new Autopilot({
   motors,
   cfg: cfg.autopilot,
+  // Lento / Normal / Rápido también cambian la velocidad de los modos automáticos
+  speedScale: () => {
+    const lv = cfg.motors.speedLevels;
+    return lv[clamp(state.speedLevel, 1, lv.length) - 1] / lv[Math.min(1, lv.length - 1)];
+  },
   sensors: {
     distance: () => state.distance,
     line: () => state.lineValues,

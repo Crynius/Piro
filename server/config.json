@@ -25,7 +25,7 @@
 
   "servos": [
     { "name": "pan",  "channel": 8, "invert": true,  "min": 0,  "max": 180, "home": 90 },
-    { "name": "tilt", "channel": 9, "invert": false, "min": 80, "max": 180, "home": 90, "userInvert": true }
+    { "name": "tilt", "channel": 9, "invert": true,  "min": 80, "max": 180, "home": 90 }
   ],
 
   "buzzer": { "pin": 17, "activeHigh": true },
@@ -76,9 +76,9 @@
 
   "autopilot": {
     "avoidDistanceCm": 30,
-    "avoidSpeed": 0.45,
-    "lineSpeed": 0.35,
-    "lightSpeed": 0.4,
+    "avoidSpeed": 0.3,
+    "lineSpeed": 0.28,
+    "lightSpeed": 0.3,
     "lightDiffVolts": 0.15
   }
 }

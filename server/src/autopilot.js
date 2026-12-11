@@ -7,8 +7,9 @@ export const MODES = ['manual', 'avoid', 'line', 'light'];
  *  - light: sigue una linterna con las 2 fotorresistencias
  */
 export class Autopilot {
-  constructor({ motors, sensors, cfg }) {
+  constructor({ motors, sensors, cfg, speedScale = () => 1 }) {
     this.motors = motors;
+    this.speedScale = speedScale;
     this.sensors = sensors; // { distance(), line(), light() }
     this.cfg = cfg;
     this.mode = 'manual';
@@ -40,7 +41,7 @@ export class Autopilot {
 
   avoid() {
     const now = Date.now();
-    const s = this.cfg.avoidSpeed;
+    const s = this.cfg.avoidSpeed * this.speedScale();
     if (this.phase === 'back' && now < this.phaseUntil) return this.motors.set(-s, -s);
     if (this.phase === 'back') {
       this.phase = 'turn';
@@ -61,7 +62,7 @@ export class Autopilot {
 
   line() {
     const [l, c, r] = this.sensors.line();
-    const s = this.cfg.lineSpeed;
+    const s = this.cfg.lineSpeed * this.speedScale();
     const code = l * 4 + c * 2 + r;
     let cmd;
     switch (code) {
@@ -82,7 +83,7 @@ export class Autopilot {
     if (!v || v[0] == null || v[1] == null) return this.motors.stop();
     const [L, R] = v;
     if (this.lightBase == null) this.lightBase = (L + R) / 2;
-    const s = this.cfg.lightSpeed;
+    const s = this.cfg.lightSpeed * this.speedScale();
     if (Math.max(L, R) < this.lightBase + 0.25) return this.motors.stop(); // no hay linterna
     const diff = L - R;
     if (Math.abs(diff) < this.cfg.lightDiffVolts) this.motors.set(s, s);

@@ -326,6 +326,8 @@ function applyState(s) {
   $$('#quality-seg button').forEach((b) => b.classList.toggle('active', b.dataset.q === s.camera?.profile));
   const auto = s.mode !== 'manual';
   driveJoy.setEnabled(!auto);
+  // STOP solo hace falta en los modos automáticos (en Manual basta con soltar el joystick)
+  $('#btn-stop').classList.toggle('manual-hidden', !auto);
   if (s.servoLimits) cam.limits = s.servoLimits;
   if (first && s.servos) {
     cam.pan = s.servos.pan ?? 90;

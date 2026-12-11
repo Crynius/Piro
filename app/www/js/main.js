@@ -325,7 +325,8 @@ function applyState(s) {
   $('#car-name').textContent = s.name + (s.sim ? ' (simulación)' : '');
   $$('#speed-menu button').forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === s.speedLevel));
   $('#speed-label').textContent = SPEED_NAMES[s.speedLevel] || `Nivel ${s.speedLevel}`;
-  // lo que el perfil del carro no tiene, no se muestra
+  // lo que el carro no tiene, no se muestra
+  $('[data-mode="light"]').classList.toggle('hidden', !s.hw?.adc && !s.sim);
   const hasCam = s.servoLimits && Object.keys(s.servoLimits).length > 0;
   $('#dpad').classList.toggle('hidden', !hasCam);
   $$('[data-calib="swapCam"], [data-calib="invertPan"], [data-calib="invertTilt"]').forEach((i) => i.closest('label').classList.toggle('hidden', !hasCam));

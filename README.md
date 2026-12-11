@@ -12,7 +12,7 @@
 |---|---|
 | **LAFVIN 4WD Smart Car** (Raspberry Pi) | ✅ Probado |
 | **Freenove 4WD Smart Car** y clones con la misma placa (chip PCA9685, 4 motores, 2 servos de cámara) | ✅ Debería funcionar (misma placa) |
-| **Carro genérico** (chasis de Temu/AliExpress + puente H **TB6612**, **L298N** o **DRV8833**) | 🧪 Perfil genérico, sin probar todavía en un carro real |
+| **Carro genérico armado por ti** (chasis de Temu/AliExpress + puente H **TB6612**, L298N o DRV8833) — ver [Arma tu propio carro](#️-arma-tu-propio-carro-más-barato-que-un-kit-de-marca) | 🧪 Listo, sin probar todavía en un carro real |
 | Kits con placas propias (SunFounder Robot HAT, Yahboom…) | ⏳ Todavía no; se pueden ir agregando |
 
 Raspberry Pi **3, 4 o 5** con Raspberry Pi OS **Bookworm o más nuevo**.
@@ -70,39 +70,52 @@ curl -sSL https://raw.githubusercontent.com/Crynius/Piro/main/install.sh | sudo 
 
 ---
 
-## 🛠️ Arma tu propio carro (perfil genérico)
+## 🛠️ Arma tu propio carro (más barato que un kit de marca)
 
-Un kit genérico de chasis (Temu, AliExpress, Amazon…) normalmente trae **solo el chasis, los motores amarillos TT y las ruedas**. La Raspberry sola **no puede mover los motores** (no tiene la fuerza y se dañaría), así que necesitas algunas piezas más.
+¿No te alcanza para un kit completo? Arma tu carro por **niveles**: con el **Nivel 1** ya anda con Piro y con **la misma fuerza que un kit LAFVIN**. Lo demás lo agregas cuando quieras y **Piro lo detecta solo** (no hay que reinstalar ni configurar nada).
 
 ### 🛒 Lista de compras
 
-**Obligatorio**
+**Nivel 1 — Que ande** (obligatorio)
 
-| | Pieza | Recomendado | Notas |
-|---|---|---|---|
-| ☐ | Kit de chasis | 2WD o 4WD con motores TT | Muchos kits "para Arduino" ya traen un L298N: sirve |
-| ☐ | Raspberry Pi | 3B+, 4 o 5 | |
-| ☐ | Tarjeta microSD | 16 GB o más | |
-| ☐ | Puente H | **TB6612FNG** (el mejor), L298N o DRV8833 | Le da la fuerza a los motores |
-| ☐ | Pilas para los motores | **3 × 18650** (11,1 V) con porta pilas de 3, y su cargador | Con DRV8833 usa **2 pilas** (aguanta máx. ~10 V) |
-| ☐ | Alimentación de la Raspberry | Regulador **step-down 5 V / 3 A**, o un **power bank** pequeño | El power bank es lo más fácil para empezar |
-| ☐ | Cables | Dupont hembra-hembra y macho-hembra | |
-
-**Opcional (más funciones en la app)**
-
-| | Pieza | Para qué |
+| ☐ | Pieza | Notas |
 |---|---|---|
-| ☐ | Cámara: Raspberry Pi Camera Module v2/v3, o webcam USB | Ver el video en la app |
-| ☐ | Sensor ultrasónico HC-SR04 + 2 resistencias (1 kΩ y 2 kΩ) | Modo Esquivar, freno anti-choque y luces Radar |
-| ☐ | 3 sensores infrarrojos de línea | Modo Seguir línea |
-| ☐ | Buzzer activo de 5 V | Bocina |
-| ☐ | Tira WS2812 de 8 LEDs | Luces |
+| ☐ | Kit de chasis **4WD** con 4 motores amarillos TT y ruedas | Sirve también 2WD (va con menos fuerza) |
+| ☐ | Raspberry Pi 3B+, 4 o 5 + microSD de 16 GB | |
+| ☐ | Puente H **TB6612FNG** | El recomendado. El L298N también sirve pero pierde ~2 V y va más lento |
+| ☐ | Porta pilas para **3 × 18650** + 3 pilas 18650 + cargador | 3 pilas = misma potencia que LAFVIN |
+| ☐ | Regulador **step-down 5 V / 3 A** (o un power bank pequeño) | Alimenta la Raspberry |
+| ☐ | Cables dupont hembra-hembra y macho-hembra, cinta doble faz o tornillos | |
 
-> **¿Por qué 3 pilas si los motores son de 6 V?** Con 3 pilas el carro tiene más fuerza y la batería dura más. Piro **limita la potencia** de los motores para no quemarlos: el instalador pregunta cuántas pilas usas y lo ajusta solo.
+**Nivel 2 — Ver** (opcional)
 
-En un 4WD conecta **los dos motores de cada lado en paralelo**: el puente H solo maneja "lado izquierdo" y "lado derecho".
+| ☐ | Pieza | Qué ganas |
+|---|---|---|
+| ☐ | Cámara Raspberry Pi (v2/v3) o webcam USB | Video en la app y capturas |
 
-**Une siempre el GND (negativo) de la batería de motores con un GND de la Raspberry.**
+**Nivel 3 — Sensores y luces** (opcional, se puede comprar por partes)
+
+| ☐ | Pieza | Qué ganas |
+|---|---|---|
+| ☐ | Sensor ultrasónico HC-SR04 + resistencias 1 kΩ y 2 kΩ | Modo **Esquivar**, freno anti-choque, luces Radar |
+| ☐ | 3 sensores infrarrojos de línea (TCRT5000) | Modo **Seguir línea** |
+| ☐ | Módulo buzzer activo | **Bocina** |
+| ☐ | Tira WS2812 de 8 LEDs | **Luces** (15 modos) |
+
+**Nivel 4 — Como un kit de marca** (opcional)
+
+| ☐ | Pieza | Qué ganas |
+|---|---|---|
+| ☐ | Pantallita OLED 0,91" 128×32 I2C | La **IP** del carro en pantalla |
+| ☐ | Módulo PCF8591 (I2C) + resistencias 47 kΩ y 12 kΩ | **Batería en %** y apagado por batería baja |
+| ☐ | 2 fotorresistencias + 2 resistencias de 10 kΩ (al PCF8591) | Modo **Seguir luz** |
+| ☐ | Módulo PCA9685 + 2 servos SG90 + soporte pan-tilt | **Cámara que se mueve** con las flechas |
+
+> **¿La misma potencia que LAFVIN?** Sí: LAFVIN usa 3 pilas 18650 y motores de este mismo tipo, y Piro les da la misma potencia. Con TB6612 casi no se pierde voltaje. Con L298N el carro va algo más lento, y con 2 pilas también.
+
+En un 4WD conecta **los dos motores de cada lado en paralelo** (izquierdos juntos, derechos juntos).
+
+**Une siempre el GND (negativo) de las pilas con un GND de la Raspberry.**
 
 ### Conexiones
 
@@ -143,7 +156,24 @@ Los números son **GPIO** (no el número de pin físico). La velocidad sale por 
 | VCC/VM | + batería de motores (máx. 10 V) |
 | GND | GND (común) |
 
-Otros (todos los perfiles): bocina activa → GPIO17 · HC-SR04 TRIG → GPIO27, ECHO → GPIO22 (con divisor) · infrarrojos → GPIO14, 15 y 23.
+**Nivel 3 — sensores y luces**
+
+| Pieza | Raspberry Pi |
+|---|---|
+| Buzzer (señal) | GPIO17 |
+| HC-SR04 TRIG | GPIO27 |
+| HC-SR04 ECHO | GPIO22 **a través de un divisor**: ECHO → 1 kΩ → GPIO22, y GPIO22 → 2 kΩ → GND |
+| Infrarrojos izquierdo / centro / derecho | GPIO14 / GPIO15 / GPIO23 |
+| WS2812 (DIN) | GPIO10 |
+| Alimentación de sensores y LEDs | 5 V y GND |
+
+**Nivel 4 — módulos I2C** (todos van al mismo bus: SDA → GPIO2, SCL → GPIO3, VCC → 3,3 V, GND → GND)
+
+| Módulo | Detalles |
+|---|---|
+| OLED 128×32 | Dirección 0x3C (la de fábrica) |
+| PCF8591 | Dirección 0x48. **Quita sus jumpers** (traen sensores de prueba). Batería: + pilas → 47 kΩ → **AIN2** → 12 kΩ → GND. Luz: cada fotorresistencia entre 3,3 V y **AIN0** (izquierda) o **AIN1** (derecha), y una de 10 kΩ de esa entrada a GND |
+| PCA9685 | Dirección 0x40. Servo de giro (pan) al **canal 8**, servo de inclinación (tilt) al **canal 9**. Los servos se alimentan del regulador de 5 V (borne V+) |
 
 ### Instalar con el perfil genérico
 El instalador pregunta qué placa tienes. O directo:

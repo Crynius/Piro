@@ -62,11 +62,11 @@ const sim = argSim || (!bus && !HBRIDGE);
 if (sim) log.warn('MODO SIMULACIÓN: no se mueve nada de verdad, solo se registran los comandos.');
 
 let pca = null;
-if (!HBRIDGE && bus && probe(bus, cfg.pca9685.address)) {
+if (bus && probe(bus, cfg.pca9685.address)) {
   try {
     pca = new PCA9685(bus, cfg.pca9685.address);
     pca.init(cfg.pca9685.frequency ?? 50);
-    log.info('PCA9685 (motores y servos) detectado');
+    log.info(HBRIDGE ? 'PCA9685 detectado: cámara con servos activada' : 'PCA9685 (motores y servos) detectado');
   } catch (e) {
     log.error('PCA9685:', e.message);
     pca = null;
@@ -78,6 +78,8 @@ if (!HBRIDGE && bus && probe(bus, cfg.pca9685.address)) {
 const gpio = await Gpio.create(sim);
 const motors = HBRIDGE ? new HBridgeMotors(gpio, cfg.motors, cfg.hbridge, sim) : new Motors(pca, cfg.motors);
 await motors.init?.();
+// genérico: los servos de cámara solo existen si se agregó un PCA9685
+if (HBRIDGE && pca && !cfg.servos.length && cfg.optionalServos) cfg.servos = cfg.optionalServos;
 const servos = new Servos(pca, cfg.servos);
 const buzzer = new Buzzer(gpio, cfg.buzzer);
 const ultrasonic = new Ultrasonic(gpio, cfg.ultrasonic);
@@ -360,6 +362,16 @@ function handleMessage(ws, msg) {
     case 'mode':
       if (state.lowBattery && msg.name !== 'manual') {
         return send(ws, { t: 'toast', level: 'error', msg: 'Batería baja' });
+      }
+      if (msg.name === 'light' && !hasAdc && !sim) {
+        return send(ws, { t: 'toast', level: 'error', msg: 'Para Seguir luz hace falta el módulo de sensores de luz (PCF8591)' });
+      }
+      if (msg.name === 'avoid' && !sim) {
+        return ultrasonic.measure().then((d) => {
+          if (d == null) return send(ws, { t: 'toast', level: 'error', msg: 'No detecto el sensor de distancia (HC-SR04): Esquivar no se puede usar' });
+          state.distance = d;
+          if (autopilot.setMode('avoid')) broadcastState();
+        });
       }
       if (autopilot.setMode(msg.name)) broadcastState();
       return;

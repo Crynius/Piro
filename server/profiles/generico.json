@@ -3,8 +3,16 @@
   "motorDriver": "hbridge",
   "hbridge": {
     "type": "tb6612",
-    "left":  { "in1": 5,  "in2": 6,  "pwm": 12 },
-    "right": { "in1": 20, "in2": 21, "pwm": 13 },
+    "left": {
+      "in1": 5,
+      "in2": 6,
+      "pwm": 12
+    },
+    "right": {
+      "in1": 20,
+      "in2": 21,
+      "pwm": 13
+    },
     "standby": 16,
     "pwmFrequency": 1000
   },
@@ -12,9 +20,43 @@
     "invertLeft": false,
     "invertRight": false,
     "swapSides": false,
-    "minDuty": 900
+    "speedLevels": [
+      0.4,
+      0.7,
+      1.0
+    ],
+    "minDuty": 600
+  },
+  "oled": {
+    "enabled": true,
+    "address": 60,
+    "height": 32
+  },
+  "battery": {
+    "multiplier": 4.92,
+    "full": 12.6,
+    "empty": 9.9,
+    "cutoff": 9.6
   },
   "servos": [],
-  "oled": { "enabled": false },
-  "battery": { "multiplier": 3, "full": 8.4, "empty": 6.6, "cutoff": 6.3 }
+  "optionalServos": [
+    {
+      "name": "pan",
+      "channel": 8,
+      "invert": false,
+      "offset": 0,
+      "min": 0,
+      "max": 180,
+      "home": 90
+    },
+    {
+      "name": "tilt",
+      "channel": 9,
+      "invert": false,
+      "offset": 0,
+      "min": 30,
+      "max": 180,
+      "home": 90
+    }
+  ]
 }

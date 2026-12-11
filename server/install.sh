@@ -153,11 +153,12 @@ let c={}; try{c=JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){}
 c.profile='$PROFILE';
 if ('$BRIDGE') c.hbridge={...(c.hbridge||{}), type:'$BRIDGE'};
 if ('$CELLS') {
-  // motores TT de 6 V: con 3 pilas se limita la potencia para no quemarlos
+  // 3 pilas = misma potencia que el kit LAFVIN · 2 pilas = un poco menos, se compensa el arranque
   const three = '$CELLS' === '3';
   c.cells = Number('$CELLS');
-  c.motors = { ...(c.motors||{}), speedLevels: three ? [0.3, 0.45, 0.6] : [0.45, 0.7, 1.0], minDuty: three ? 600 : 900 };
-  c.battery = three ? { multiplier: 3, full: 12.6, empty: 9.9, cutoff: 9.6 } : { multiplier: 3, full: 8.4, empty: 6.6, cutoff: 6.3 };
+  c.motors = { ...(c.motors||{}), speedLevels: three ? [0.4, 0.7, 1.0] : [0.5, 0.8, 1.0], minDuty: three ? 600 : 900 };
+  // divisor de batería recomendado: 47 kΩ arriba y 12 kΩ abajo (x4,92)
+  c.battery = three ? { multiplier: 4.92, full: 12.6, empty: 9.9, cutoff: 9.6 } : { multiplier: 4.92, full: 8.4, empty: 6.6, cutoff: 6.3 };
 }
 fs.writeFileSync(p, JSON.stringify(c,null,2));
 "

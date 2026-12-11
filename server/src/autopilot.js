@@ -50,6 +50,7 @@ export class Autopilot {
     if (this.phase === 'turn' && now < this.phaseUntil) return this.motors.set(s * this.turnDir, -s * this.turnDir);
     this.phase = null;
     const d = this.sensors.distance();
+    if (d == null) return this.motors.stop(); // sin sensor no avanza a ciegas
     if (d != null && d < this.cfg.avoidDistanceCm) {
       this.phase = 'back';
       this.phaseUntil = now + 350;

@@ -13,10 +13,10 @@
   "motors": {
     "leftFront":  { "forward": 1, "reverse": 0 },
     "leftRear":   { "forward": 2, "reverse": 3 },
-    "rightFront": { "forward": 7, "reverse": 6 },
-    "rightRear":  { "forward": 5, "reverse": 4, "invert": true },
+    "rightFront": { "forward": 6, "reverse": 7 },
+    "rightRear":  { "forward": 5, "reverse": 4 },
     "invertLeft": false,
-    "invertRight": true,
+    "invertRight": false,
     "swapSides": false,
     "speedLevels": [0.4, 0.7, 1.0],
     "minDuty": 600,
@@ -24,8 +24,8 @@
   },
 
   "servos": [
-    { "name": "pan",  "channel": 8, "invert": true,  "min": 0,  "max": 180, "home": 90 },
-    { "name": "tilt", "channel": 9, "invert": true,  "min": 80, "max": 180, "home": 90 }
+    { "name": "pan",  "channel": 8, "invert": false, "offset": 10, "min": 0,  "max": 180, "home": 90, "userInvert": true },
+    { "name": "tilt", "channel": 9, "invert": false, "offset": 10, "min": 30, "max": 180, "home": 90, "userInvert": true }
   ],
 
   "buzzer": { "pin": 17, "activeHigh": true },
@@ -52,10 +52,10 @@
   },
 
   "battery": {
-    "multiplier": 3,
+    "multiplier": 5,
     "full": 12.6,
-    "empty": 9.6,
-    "cutoff": 9.3
+    "empty": 9.9,
+    "cutoff": 9.6
   },
 
   "oled": { "enabled": true, "address": 60, "height": 32 },

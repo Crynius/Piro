@@ -17,8 +17,7 @@ export class Adc {
     if (!probe(this.bus, this.addr)) return false;
     try {
       // misma detección que el código original del kit
-      this.bus.sendByteSync(this.addr, 0);
-      const v = this.bus.receiveByteSync(this.addr);
+      const v = this.bus.readByteSync(this.addr, 0xf4);
       this.type = v < 150 ? 'PCF8591' : 'ADS7830';
       log.info(`ADC detectado: ${this.type}`);
       return true;

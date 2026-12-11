@@ -8,7 +8,7 @@
   },
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#0b0f14"
+    "backgroundColor": "#0e0705"
   },
   "plugins": {
     "SystemBars": {

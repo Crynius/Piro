@@ -39,7 +39,7 @@ App Android + servidor en Node.js para manejar un carro robot con Raspberry Pi d
 ## Carpetas
 
 ```
-pirover/
+Piro/
 ├── app/                  App (HTML/CSS/JS + Capacitor)
 │   ├── www/              ← aquí está toda la interfaz (edítala como una web)
 │   └── android/          Proyecto Android listo para Android Studio
@@ -61,7 +61,7 @@ Necesitas:
 Pasos:
 
 ```bash
-cd pirover/app
+cd Piro/app
 npm install
 npx cap sync android
 npx cap open android        # o abre la carpeta app/android desde Android Studio
@@ -77,31 +77,38 @@ Si tienes el celular conectado por USB con la depuración activada, también pue
 
 **Cada vez que cambies algo en `app/www`**, corre `npx cap sync android` antes de volver a compilar.
 
-**Opción sin Android Studio:** sube la carpeta `pirover` a un repositorio de GitHub. El archivo `.github/workflows/build-apk.yml` compila el APK en la nube y lo deja en la pestaña *Actions* como "Piro-apk".
+**Opción sin Android Studio:** este repositorio ya está en GitHub. El archivo `.github/workflows/build-apk.yml` compila el APK en la nube y lo deja en la pestaña *Actions* como "Piro-apk".
 
-## 2. Instalar el servidor en la Raspberry
+## 2. Instalar el servidor en la Raspberry (sin quitar LAFVIN)
 
-Copia la carpeta `pirover` completa a la Pi (por USB, `scp` o WinSCP) y ejecuta:
+Entra a la Raspberry por SSH (`ssh pi@IP-del-carro`) y ejecuta:
 
 ```bash
-cd pirover/server
+git clone https://github.com/Crynius/Piro.git
+cd Piro/server
 sudo bash install.sh
-sudo reboot        # solo la primera vez, para activar I2C y SPI
+sudo reboot        # solo la primera vez, para activar SPI
 ```
 
-El instalador:
+**El carro sigue arrancando con LAFVIN como siempre.** El instalador:
 - instala Node.js, `gpiod`, `i2c-tools` y `ffmpeg`
-- activa I2C y SPI
-- **desactiva el servidor original de LAFVIN** (`main-server.service`) porque ambos usan el mismo hardware
-- crea el servicio `pirover`, que arranca solo al encender el carro
+- activa I2C y SPI (no afecta a LAFVIN)
+- crea el servicio `piro`, que **no** arranca solo
+- crea el servicio `piro-selector` (puerto 8081): siempre encendido, no toca el hardware; solo cambia entre LAFVIN y Piro cuando la app lo pide
 
-Volver al software de LAFVIN cuando quieras:
+**Cambiar de modo**
+- **Activar Piro:** en la app Piro conéctate al carro. Si está en LAFVIN te pregunta "¿Activar Piro?". LAFVIN se pausa mientras usas Piro.
+- **Volver a LAFVIN:** Ajustes › **Volver a LAFVIN**, o simplemente **apaga y prende el carro**.
+- Si Piro no logra arrancar, el selector devuelve el carro a LAFVIN solo.
+
+**Quitar Piro del todo:**
 ```bash
-sudo systemctl disable --now pirover
-sudo systemctl enable --now main-server
+sudo bash ~/Piro/server/uninstall.sh
+sudo rm -rf ~/Piro
+sudo reboot
 ```
 
-Ver qué está pasando: `journalctl -u pirover -f`
+Ver qué está pasando: `journalctl -u piro -f` y `journalctl -u piro-selector -f`
 
 ## 3. Conectarlo al hotspot del celular
 
@@ -138,7 +145,7 @@ Para comparar con los pines del kit original:
 grep -n "GPIO\|pin\|0x" /opt/Code/Pi4/Server/*.py     # en Pi 5: /opt/Code/Pi5/Server-pi5
 ```
 
-Después de editar: `sudo systemctl restart pirover`
+Después de editar: `sudo systemctl restart piro` (si está en modo Piro)
 
 Otros ajustes útiles:
 - `name`: nombre que sale en la app
@@ -149,7 +156,7 @@ Otros ajustes útiles:
 ## 5. Probar sin el carro (en tu PC)
 
 ```bash
-cd pirover/server
+cd Piro/server
 npm install
 npm run sim
 ```

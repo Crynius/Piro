@@ -57,6 +57,10 @@
           </div>
           <button class="btn primary big" type="submit" id="btn-connect">Conectar</button>
           <p class="hint">La IP aparece en la pantallita OLED del carro al encenderlo.</p>
+          <div id="diag" class="diag hidden">
+            <p id="diag-text"></p>
+            <button type="button" class="btn ghost" id="btn-open-browser">Probar en el navegador</button>
+          </div>
         </form>
       </div>
 
@@ -199,7 +203,9 @@
         </form>
 
         <h3>Sistema</h3>
+        <p class="hint">"Volver a LAFVIN" deja el carro con su programa original. Apagar y prender el carro también lo devuelve a LAFVIN.</p>
         <div class="row-btns">
+          <button class="btn primary" id="btn-lafvin">Volver a LAFVIN</button>
           <button class="btn ghost" id="btn-reboot">Reiniciar carro</button>
           <button class="btn danger" id="btn-poweroff">Apagar carro</button>
         </div>

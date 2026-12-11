@@ -256,3 +256,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 @media (orientation: portrait) {
   .connect-wrap { flex-direction: column; }
 }
+
+.diag { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 77, 79, 0.08); border: 1px solid rgba(255, 77, 79, 0.35); }
+.diag p { margin: 0 0 8px; font-size: 13px; color: #ffb3b4; -webkit-user-select: text; user-select: text; }
+.car-item.lafvin { border-color: rgba(255, 176, 46, 0.55); }
+.car-item.lafvin .ci-ico { background: rgba(255, 176, 46, 0.14); color: var(--accent-2); }

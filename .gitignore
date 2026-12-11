@@ -5,3 +5,5 @@ app/android/.gradle/
 app/android/local.properties
 *.apk
 .DS_Store
+.sim-state/
+server/.sim-state/

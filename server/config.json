@@ -1,6 +1,8 @@
 {
   "name": "Piro",
   "port": 8080,
+  "selectorPort": 8081,
+  "lafvinPorts": [5000, 8000],
   "pin": "",
   "webRoot": "../app/www",
 

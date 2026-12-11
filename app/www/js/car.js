@@ -124,14 +124,48 @@ export class Car extends EventTarget {
 
   /** Comprueba rápido si hay un Piro en host:port. */
   static async probe(host, port = 8080, timeout = 1500) {
+    return (await Car.probeDetailed(host, port, timeout)).info;
+  }
+
+  /** Igual que probe, pero también dice por qué falló. */
+  static async probeDetailed(host, port = 8080, timeout = 1500, app = 'pirover') {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeout);
     try {
       const res = await fetch(`http://${host}:${port}/api/info`, { signal: ctrl.signal, cache: 'no-store' });
-      const data = await res.json();
-      return data && data.app === 'pirover' ? data : null;
-    } catch {
-      return null;
+      const data = await res.json().catch(() => null);
+      if (data && data.app === app) return { info: data, error: null };
+      return { info: null, error: `respondió otro programa (HTTP ${res.status})` };
+    } catch (e) {
+      const timedOut = e && e.name === 'AbortError';
+      return { info: null, error: timedOut ? 'no respondió (tiempo agotado)' : `no se pudo conectar (${(e && e.message) || e})` };
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  /** El selector LAFVIN/Piro (puerto 8081) que queda siempre encendido en la Pi. */
+  static async probeSelector(host, port = 8081, timeout = 1500) {
+    return (await Car.probeDetailed(host, port, timeout, 'piro-selector')).info;
+  }
+
+  /** Cambia el carro a modo "piro" o "lafvin". */
+  static async setMode(host, port, to, pin = '') {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 45000);
+    try {
+      const res = await fetch(`http://${host}:${port}/api/mode`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(pin ? { 'X-Pin': pin } : {}) },
+        body: JSON.stringify({ to }),
+        signal: ctrl.signal,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+      return data;
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw new Error('el carro tardó demasiado en responder');
+      throw e;
     } finally {
       clearTimeout(t);
     }

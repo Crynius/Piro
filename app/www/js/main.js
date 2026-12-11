@@ -39,18 +39,20 @@ function renderCarList() {
     const s = items.find((i) => i.host === f.host && i.port === f.port);
     if (s) s.found = true;
     else items.push({ host: f.host, port: f.port, name: f.info.name, found: true });
+    const it = items.find((i) => i.host === f.host && i.port === f.port);
+    it.lafvin = !!f.info.viaSelector && f.info.mode !== 'piro';
   }
   $('#car-empty').classList.toggle('hidden', items.length > 0);
   for (const c of items) {
     const li = document.createElement('li');
-    li.className = 'car-item' + (c.found ? ' found' : '');
+    li.className = 'car-item' + (c.found ? ' found' : '') + (c.lafvin ? ' lafvin' : '');
     li.innerHTML = `
       <div class="ci-ico"><svg><use href="#i-car"/></svg></div>
       <div class="ci-main"><b></b><small></small></div>
       ${c.saved ? '<button class="ci-del" aria-label="Olvidar"><svg><use href="#i-close"/></svg></button>' : ''}
-      <button class="btn primary">Conectar</button>`;
+      <button class="btn primary">${c.lafvin ? 'Activar Piro' : 'Conectar'}</button>`;
     $('b', li).textContent = c.name || 'Piro';
-    $('small', li).textContent = `${c.host}:${c.port}${c.found ? ' · en línea' : ''}`;
+    $('small', li).textContent = `${c.host}:${c.port}${c.lafvin ? ' · en modo LAFVIN' : c.found ? ' · en línea' : ''}`;
     $('.btn', li).onclick = () => connectTo({ host: c.host, port: c.port, pin: c.pin || '' });
     const del = $('.ci-del', li);
     if (del) {
@@ -128,14 +130,57 @@ const driveJoy = new Joystick($('#joy-drive'), {
 });
 const camJoy = new Joystick($('#joy-cam'));
 
+const SELECTOR_PORT = 8081;
+
+function showDiag(text, host, port) {
+  const d = $('#diag');
+  if (!text) return d.classList.add('hidden');
+  $('#diag-text').textContent = text;
+  d.dataset.url = `http://${host}:${port}`;
+  d.classList.remove('hidden');
+}
+
+$('#btn-open-browser').onclick = () => {
+  const url = $('#diag').dataset.url;
+  if (!url) return;
+  // En el APK, Capacitor abre las direcciones externas en el navegador del celular
+  if (isNative) window.location.href = url;
+  else window.open(url, '_blank');
+};
+
 async function connectTo({ host, port, pin }) {
   const btn = $('#btn-connect');
   btn.disabled = true;
   btn.textContent = 'Conectando…';
+  showDiag(null);
   try {
-    const info = await Car.probe(host, port, 3500);
+    let [{ info, error }, sel] = await Promise.all([Car.probeDetailed(host, port, 3500), Car.probeSelector(host, SELECTOR_PORT, 3500)]);
+
+    // El carro está con el programa de LAFVIN: ofrecer activar Piro
+    if (!info && sel) {
+      if (sel.mode === 'switching') return toast('El carro está cambiando de modo, espera unos segundos.', 'info', 3500);
+      const ok = confirm(
+        `${sel.name} está usando el programa de LAFVIN.\n\n` +
+          '¿Activar Piro? LAFVIN se pausa mientras usas Piro. Para volver toca "Volver a LAFVIN" en Ajustes, o apaga y prende el carro.'
+      );
+      if (!ok) return;
+      btn.textContent = 'Activando Piro…';
+      toast('Activando Piro… (unos 10 a 20 segundos)', 'info', 20000);
+      try {
+        await Car.setMode(host, SELECTOR_PORT, 'piro', pin);
+      } catch (e) {
+        showDiag(`No se pudo activar Piro: ${e.message}`, host, port);
+        return toast('No se pudo activar Piro', 'error');
+      }
+      ({ info, error } = await Car.probeDetailed(host, port, 5000));
+    }
+
     if (!info) {
-      toast(`No encontré el carro en ${host}:${port}. ¿Está encendido y en la misma red?`, 'error', 4200);
+      const why = sel
+        ? `El selector responde pero Piro (puerto ${port}) ${error}.`
+        : `${host}:${port} ${error}. Revisa la IP y que el celular y el carro estén en la misma red.`;
+      showDiag(why + ' Toca "Probar en el navegador": si allá abre, avísame que el problema es de la app.', host, port);
+      toast(`No encontré el carro en ${host}:${port}`, 'error', 3500);
       return;
     }
     if (info.needsPin && !pin) {
@@ -620,6 +665,20 @@ async function system(action, question) {
     toast(e.message, 'error');
   }
 }
+$('#btn-lafvin').onclick = async () => {
+  if (!car) return;
+  if (!confirm('¿Volver al programa de LAFVIN? La app Piro se desconectará del carro.')) return;
+  const { host, pin } = car;
+  toast('Volviendo a LAFVIN…', 'info', 20000);
+  try {
+    const r = await Car.setMode(host, SELECTOR_PORT, 'lafvin', pin);
+    history.back();
+    toast(r.rebooting ? 'El carro se está reiniciando: en un minuto queda con LAFVIN.' : 'Listo: el carro volvió a LAFVIN.', 'info', 5000);
+  } catch (e) {
+    toast(`No se pudo: ${e.message}. Apaga y prende el carro para volver a LAFVIN.`, 'error', 6000);
+  }
+};
+
 $('#btn-reboot').onclick = () => system('reboot', '¿Reiniciar la Raspberry del carro?');
 $('#btn-poweroff').onclick = () => system('shutdown', '¿Apagar la Raspberry del carro?');
 

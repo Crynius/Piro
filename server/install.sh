@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Instalador de Piro para Raspberry Pi OS (Bookworm o más nuevo). Pi 3, 4 y 5.
-# Uso:  cd pirover/server && sudo bash install.sh
+#
+# NO cambia lo de LAFVIN: el carro sigue arrancando con LAFVIN como siempre.
+# Piro solo se activa cuando lo pides desde la app (botón "Activar Piro"),
+# y vuelve a LAFVIN con "Volver a LAFVIN" o al apagar y prender el carro.
+#
+# Uso:  cd Piro/server && sudo bash install.sh
 set -euo pipefail
 
 if [[ $EUID -ne 0 ]]; then
@@ -15,69 +20,86 @@ echo "==> Paquetes del sistema"
 apt-get update
 apt-get install -y nodejs npm build-essential python3 gpiod i2c-tools ffmpeg
 
-echo "==> Activando I2C y SPI"
+echo "==> Activando I2C y SPI (no afecta a LAFVIN)"
 if command -v raspi-config >/dev/null; then
   raspi-config nonint do_i2c 0 || true
   raspi-config nonint do_spi 0 || true
 fi
 
-echo "==> Dependencias de Node (esto tarda unos minutos la primera vez)"
+echo "==> Dependencias de Node (unos minutos la primera vez)"
 cd "$DIR"
 npm install --omit=dev
 
 if grep -q '"driver": *"ws281x"' config.json; then
-  echo "==> Driver de LEDs ws281x (solo Pi 3/4)"
   npm install rpi-ws281x-native || echo "   No se pudo instalar rpi-ws281x-native; los LEDs quedarán apagados."
 fi
 
-echo "==> Desactivando el servidor original de LAFVIN (se puede reactivar luego)"
-# Busca el servicio que corre el código del kit (/opt/Code) o que usa el puerto 5000
-SVCS="main-server.service"
-for f in /etc/systemd/system/*.service /lib/systemd/system/*.service; do
-  [[ -f "$f" ]] && grep -q "/opt/Code" "$f" && SVCS="$SVCS $(basename "$f")"
-done
-PID5000="$(ss -ltnpH 'sport = :5000' 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2 || true)"
-if [[ -n "$PID5000" ]]; then
-  U="$(ps -o unit= -p "$PID5000" 2>/dev/null | tr -d ' ' || true)"
-  [[ "$U" == *.service ]] && SVCS="$SVCS $U"
-fi
-for svc in $(echo $SVCS | tr ' ' '\n' | sort -u); do
-  if systemctl list-unit-files "$svc" >/dev/null 2>&1 && systemctl cat "$svc" >/dev/null 2>&1; then
-    systemctl disable --now "$svc" || true
-    echo "   $svc desactivado. Para volver a él: sudo systemctl enable --now $svc && sudo systemctl disable --now pirover"
+echo "==> Limpiando instalaciones anteriores de Piro"
+for old in pirover.service; do
+  if [[ -f "/etc/systemd/system/$old" ]]; then
+    systemctl disable --now "$old" || true
+    rm -f "/etc/systemd/system/$old"
   fi
 done
 
-echo "==> Servicio systemd"
+echo "==> Servicios"
 NODE_BIN="$(command -v node)"
-cat > /etc/systemd/system/pirover.service <<EOF
+
+# Piro: NO arranca solo; lo prende el selector cuando la app lo pide
+cat > /etc/systemd/system/piro.service <<EOF
 [Unit]
-Description=Piro - servidor del carro robot
+Description=Piro - servidor del carro (se activa desde la app)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=$DIR
+ExecStart=$NODE_BIN $DIR/src/index.js
+Restart=on-failure
+RestartSec=3
+User=root
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# Selector: siempre encendido, no toca el hardware
+cat > /etc/systemd/system/piro-selector.service <<EOF
+[Unit]
+Description=Piro - selector entre LAFVIN y Piro
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
 WorkingDirectory=$DIR
-ExecStart=$NODE_BIN $DIR/src/index.js
+ExecStart=$NODE_BIN $DIR/src/selector.js
 Restart=always
 RestartSec=3
 User=root
-Environment=NODE_ENV=production
 
 [Install]
 WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-systemctl enable pirover.service
-systemctl restart pirover.service
+systemctl disable piro.service >/dev/null 2>&1 || true
+systemctl stop piro.service >/dev/null 2>&1 || true
+systemctl enable piro-selector.service
+systemctl restart piro-selector.service
+
+# Aviso si existe main-server.service desactivado (la primera versión de Piro lo desactivaba)
+if systemctl cat main-server.service >/dev/null 2>&1 && ! systemctl is-enabled main-server.service >/dev/null 2>&1; then
+  echo
+  echo "AVISO: main-server.service está desactivado. Si lo desactivó una versión anterior de Piro,"
+  echo "       vuelve a activarlo con:  sudo systemctl enable --now main-server"
+fi
 
 IP="$(hostname -I | awk '{print $1}')"
 echo
-echo "Listo. Piro arranca solo al encender el carro."
-echo "  Abre la app y conéctate a:  $IP  (puerto 8080)"
-echo "  O desde un navegador:       http://$IP:8080"
-echo "  Ver registros:              journalctl -u pirover -f"
+echo "Listo. El carro sigue arrancando con LAFVIN como siempre."
+echo "  Para usar Piro: abre la app Piro, conéctate a $IP y toca 'Activar Piro'."
+echo "  Para volver a LAFVIN: botón 'Volver a LAFVIN' en la app, o apaga y prende el carro."
+echo "  Para quitar Piro del todo:  sudo bash $DIR/uninstall.sh"
 echo
 echo "Si I2C o SPI se acaban de activar, reinicia una vez:  sudo reboot"

@@ -6,14 +6,16 @@ import { getPhoneAddresses } from './native.js';
  * 1) las IP guardadas, 2) nombres .local, 3) toda la subred del celular
  * (incluida la del punto de acceso), 4) subredes típicas de hotspot.
  */
-export async function scanForCars({ port = 8080, known = [], onProgress, onFound, signal }) {
+export async function scanForCars({ port = 8080, selectorPort = 8081, known = [], onProgress, onFound, signal }) {
   const found = new Map();
+  // Pregunta a la vez por Piro (8080) y por el selector (8081, carro en modo LAFVIN)
   const tryHost = async (host) => {
     if (signal?.aborted || found.has(host)) return;
-    const info = await Car.probe(host, port, 1400);
-    if (info && !found.has(host)) {
-      found.set(host, info);
-      onFound?.({ host, port, info });
+    const [info, sel] = await Promise.all([Car.probe(host, port, 1400), Car.probeSelector(host, selectorPort, 1400)]);
+    const result = info || (sel ? { ...sel, viaSelector: true } : null);
+    if (result && !found.has(host)) {
+      found.set(host, result);
+      onFound?.({ host, port, info: result });
     }
   };
 

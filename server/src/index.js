@@ -19,7 +19,7 @@ import { Camera } from './camera.js';
 import { Wifi, mainIp, localIps } from './network.js';
 import { Autopilot, MODES } from './autopilot.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const serverDir = path.resolve(here, '..');
 
@@ -70,6 +70,7 @@ if (bus && cfg.oled?.enabled !== false) oled.init();
 await camera.detect();
 await wifi.init();
 servos.home();
+motors.stop(); // por si el programa anterior dejó algo moviéndose
 
 // ---------- estado ----------
 const state = {
@@ -391,6 +392,7 @@ const server = http.createServer(async (req, res) => {
         version: VERSION,
         sim,
         needsPin: !!cfg.pin,
+        selectorPort: cfg.selectorPort || 8081,
         hostname: os.hostname(),
         ips: localIps(),
         camera: camera.available,

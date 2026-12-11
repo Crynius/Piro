@@ -24,12 +24,14 @@ mkdir -p "$STATE"
 MODE=""
 PROFILE=""
 BRIDGE=""
+CELLS=""
 for a in "$@"; do
   case "$a" in
     --solo) MODE=solo ;;
     --compartido|--shared) MODE=compartido ;;
     --perfil=*) PROFILE="${a#*=}" ;;
     --puente=*) BRIDGE="${a#*=}" ;;
+    --pilas=*) CELLS="${a#*=}" ;;
   esac
 done
 LOCAL_CFG="$DIR/config.local.json"
@@ -126,12 +128,37 @@ echo "==> Dependencias de Node (unos minutos la primera vez)"
 cd "$DIR"
 npm install --omit=dev
 
-echo "==> Perfil de hardware: $PROFILE${BRIDGE:+ ($BRIDGE)}"
+if [[ "$PROFILE" == generico && -z "$CELLS" ]]; then
+  CELLS="$(grep -o '"cells": *[0-9]' "$LOCAL_CFG" 2>/dev/null | grep -o '[0-9]$' || true)"
+  if [[ -z "$CELLS" ]]; then
+    CELLS=3
+    if [[ -r /dev/tty ]]; then
+      echo
+      echo "¿Cuántas pilas 18650 alimentan los motores?"
+      echo "  2) 2 pilas (7,4 V)     3) 3 pilas (11,1 V)"
+      read -r -p "Elige 2 o 3 [3]: " ans < /dev/tty || true
+      [[ "${ans:-3}" == 2 ]] && CELLS=2
+    fi
+  fi
+fi
+if [[ "$PROFILE" == generico && "$CELLS" == 3 && "$BRIDGE" == drv8833 ]]; then
+  echo
+  echo "AVISO: el DRV8833 aguanta máximo ~10 V. Con 3 pilas (12,6 V cargadas) se puede dañar."
+  echo "       Usa 2 pilas, o cambia a un TB6612 o L298N."
+fi
+echo "==> Perfil de hardware: $PROFILE${BRIDGE:+ ($BRIDGE)}${CELLS:+, $CELLS pilas}"
 node -e "
 const fs=require('fs'); const p='$LOCAL_CFG';
 let c={}; try{c=JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){}
 c.profile='$PROFILE';
 if ('$BRIDGE') c.hbridge={...(c.hbridge||{}), type:'$BRIDGE'};
+if ('$CELLS') {
+  // motores TT de 6 V: con 3 pilas se limita la potencia para no quemarlos
+  const three = '$CELLS' === '3';
+  c.cells = Number('$CELLS');
+  c.motors = { ...(c.motors||{}), speedLevels: three ? [0.3, 0.45, 0.6] : [0.45, 0.7, 1.0], minDuty: three ? 600 : 900 };
+  c.battery = three ? { multiplier: 3, full: 12.6, empty: 9.9, cutoff: 9.6 } : { multiplier: 3, full: 8.4, empty: 6.6, cutoff: 6.3 };
+}
 fs.writeFileSync(p, JSON.stringify(c,null,2));
 "
 
@@ -231,7 +258,7 @@ else
   echo "  Para volver al programa del kit: botón en Ajustes de la app, o apaga y prende el carro."
 fi
 echo "  Cambiar de modo:   sudo bash $DIR/install.sh --solo   (o --compartido)"
-echo "  Cambiar de placa:  sudo bash $DIR/install.sh --perfil=generico --puente=l298n   (o --perfil=lafvin)"
+echo "  Cambiar de placa:  sudo bash $DIR/install.sh --perfil=generico --puente=l298n --pilas=3   (o --perfil=lafvin)"
 echo "  Quitar Piro:       sudo bash $DIR/uninstall.sh"
 echo
 if [[ "$NEED_REBOOT" == yes ]]; then

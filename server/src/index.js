@@ -301,8 +301,10 @@ function applyCalib(c) {
   }
   servos.home();
   const saved = {
+    ...local,
     profile: PROFILE,
     motors: {
+      ...(local.motors || {}),
       invertLeft: cfg.motors.invertLeft,
       invertRight: cfg.motors.invertRight,
       swapSides: cfg.motors.swapSides,
@@ -316,6 +318,7 @@ function applyCalib(c) {
   };
   try {
     fs.writeFileSync(localPath, JSON.stringify(saved, null, 2));
+    local = saved;
   } catch (e) {
     log.warn('No se pudo guardar la calibración:', e.message);
   }

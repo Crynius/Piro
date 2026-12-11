@@ -72,18 +72,33 @@ curl -sSL https://raw.githubusercontent.com/Crynius/Piro/main/install.sh | sudo 
 
 ## 🛠️ Arma tu propio carro (perfil genérico)
 
-Para un chasis genérico (2WD o 4WD con los motores amarillos **TT**) necesitas:
+Un kit genérico de chasis (Temu, AliExpress, Amazon…) normalmente trae **solo el chasis, los motores amarillos TT y las ruedas**. La Raspberry sola **no puede mover los motores** (no tiene la fuerza y se dañaría), así que necesitas algunas piezas más.
 
-| Pieza | Recomendado | Notas |
+### 🛒 Lista de compras
+
+**Obligatorio**
+
+| | Pieza | Recomendado | Notas |
+|---|---|---|---|
+| ☐ | Kit de chasis | 2WD o 4WD con motores TT | Muchos kits "para Arduino" ya traen un L298N: sirve |
+| ☐ | Raspberry Pi | 3B+, 4 o 5 | |
+| ☐ | Tarjeta microSD | 16 GB o más | |
+| ☐ | Puente H | **TB6612FNG** (el mejor), L298N o DRV8833 | Le da la fuerza a los motores |
+| ☐ | Pilas para los motores | **3 × 18650** (11,1 V) con porta pilas de 3, y su cargador | Con DRV8833 usa **2 pilas** (aguanta máx. ~10 V) |
+| ☐ | Alimentación de la Raspberry | Regulador **step-down 5 V / 3 A**, o un **power bank** pequeño | El power bank es lo más fácil para empezar |
+| ☐ | Cables | Dupont hembra-hembra y macho-hembra | |
+
+**Opcional (más funciones en la app)**
+
+| | Pieza | Para qué |
 |---|---|---|
-| Raspberry Pi | Pi 3B+, 4 o 5 | |
-| Puente H | **TB6612FNG** (mejor), DRV8833, o L298N | El L298N es el más común pero pierde ~2 V y el carro va más lento |
-| Baterías para motores | 2 × 18650 (7,4 V) con su porta pilas | |
-| Alimentación de la Pi | Regulador **step-down 5 V / 3 A** (o un power bank) | Así la Pi no se reinicia cuando arrancan los motores |
-| Cámara (opcional) | Raspberry Pi Camera Module v2/v3 o webcam USB | |
-| Distancia (opcional) | HC-SR04 | ⚠️ Su pin ECHO da 5 V: pon un divisor (1 kΩ + 2 kΩ) antes de GPIO22 |
-| Línea (opcional) | 3 sensores infrarrojos | |
-| Luces (opcional) | Tira WS2812 de 8 LEDs | Datos a GPIO10 (MOSI) |
+| ☐ | Cámara: Raspberry Pi Camera Module v2/v3, o webcam USB | Ver el video en la app |
+| ☐ | Sensor ultrasónico HC-SR04 + 2 resistencias (1 kΩ y 2 kΩ) | Modo Esquivar, freno anti-choque y luces Radar |
+| ☐ | 3 sensores infrarrojos de línea | Modo Seguir línea |
+| ☐ | Buzzer activo de 5 V | Bocina |
+| ☐ | Tira WS2812 de 8 LEDs | Luces |
+
+> **¿Por qué 3 pilas si los motores son de 6 V?** Con 3 pilas el carro tiene más fuerza y la batería dura más. Piro **limita la potencia** de los motores para no quemarlos: el instalador pregunta cuántas pilas usas y lo ajusta solo.
 
 En un 4WD conecta **los dos motores de cada lado en paralelo**: el puente H solo maneja "lado izquierdo" y "lado derecho".
 
@@ -133,9 +148,9 @@ Otros (todos los perfiles): bocina activa → GPIO17 · HC-SR04 TRIG → GPIO27,
 ### Instalar con el perfil genérico
 El instalador pregunta qué placa tienes. O directo:
 ```
-curl -sSL https://raw.githubusercontent.com/Crynius/Piro/main/install.sh | sudo bash -s -- --solo --perfil=generico --puente=tb6612
+curl -sSL https://raw.githubusercontent.com/Crynius/Piro/main/install.sh | sudo bash -s -- --solo --perfil=generico --puente=tb6612 --pilas=3
 ```
-(`--puente=l298n` o `--puente=drv8833` según el tuyo). Después **reinicia** (`sudo reboot`): el instalador activa la velocidad por hardware en GPIO12/13.
+(`--puente=l298n` o `--puente=drv8833`, y `--pilas=2` o `--pilas=3`, según lo tuyo). Después **reinicia** (`sudo reboot`): el instalador activa la velocidad por hardware en GPIO12/13.
 
 Si al manejar algún lado va al revés: **Ajustes › Calibración** en la app. Si usas otros pines, cámbialos en `server/profiles/generico.json`.
 

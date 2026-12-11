@@ -7,3 +7,4 @@ app/android/local.properties
 .DS_Store
 .sim-state/
 server/.sim-state/
+server/config.local.json

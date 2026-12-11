@@ -28,6 +28,20 @@ const args = process.argv.slice(2);
 const argSim = args.includes('--sim');
 const cfgPath = path.resolve(serverDir, args.find((a) => a.startsWith('--config='))?.slice(9) ?? 'config.json');
 const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+// Ajustes hechos desde la app (Calibración). Se guardan aparte para que `git pull` nunca choque.
+const localPath = path.join(serverDir, 'config.local.json');
+function deepMerge(base, extra) {
+  for (const [k, v] of Object.entries(extra ?? {})) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object') deepMerge(base[k], v);
+    else base[k] = v;
+  }
+  return base;
+}
+try {
+  if (fs.existsSync(localPath)) deepMerge(cfg, JSON.parse(fs.readFileSync(localPath, 'utf8')));
+} catch (e) {
+  log.warn('config.local.json inválido:', e.message);
+}
 const PORT = Number(process.env.PORT) || cfg.port || 8080;
 
 // ---------- hardware ----------
@@ -217,6 +231,7 @@ function fullState() {
     ledModes: LED_MODES,
     servos: servos.state,
     servoLimits: servos.limits,
+    calib: calibState(),
     camera: { available: camera.available, source: camera.source, profile: camera.profile, profiles: camera.profiles },
     hw: {
       motors: !!pca,
@@ -227,6 +242,50 @@ function fullState() {
       wifi: wifi.available,
     },
   };
+}
+
+function calibState() {
+  const pan = cfg.servos.find((x) => x.name === 'pan');
+  const tilt = cfg.servos.find((x) => x.name === 'tilt');
+  return {
+    invertLeft: !!cfg.motors.invertLeft,
+    invertRight: !!cfg.motors.invertRight,
+    swapSides: !!cfg.motors.swapSides,
+    swapCam: !!cfg.servosSwapped,
+    invertPan: !!pan?.userInvert,
+    invertTilt: !!tilt?.userInvert,
+  };
+}
+
+/** Aplica la calibración enviada por la app y la guarda en config.local.json */
+function applyCalib(c) {
+  motors.stop();
+  for (const k of ['invertLeft', 'invertRight', 'swapSides']) if (k in c) cfg.motors[k] = !!c[k];
+  if ('swapCam' in c && !!c.swapCam !== !!cfg.servosSwapped) {
+    // intercambia qué servo físico es "pan" y cuál "tilt" (sus límites viajan con él)
+    for (const sv of cfg.servos) sv.name = sv.name === 'pan' ? 'tilt' : sv.name === 'tilt' ? 'pan' : sv.name;
+    cfg.servosSwapped = !!c.swapCam;
+  }
+  for (const [key, name] of [['invertPan', 'pan'], ['invertTilt', 'tilt']]) {
+    if (!(key in c)) continue;
+    const sv = cfg.servos.find((x) => x.name === name);
+    if (sv && !!sv.userInvert !== !!c[key]) {
+      sv.invert = !sv.invert;
+      sv.userInvert = !!c[key];
+    }
+  }
+  servos.home();
+  const local = {
+    motors: { invertLeft: cfg.motors.invertLeft, invertRight: cfg.motors.invertRight, swapSides: cfg.motors.swapSides },
+    servos: cfg.servos,
+    servosSwapped: !!cfg.servosSwapped,
+  };
+  try {
+    fs.writeFileSync(localPath, JSON.stringify(local, null, 2));
+  } catch (e) {
+    log.warn('No se pudo guardar la calibración:', e.message);
+  }
+  log.info('Calibración actualizada', JSON.stringify(calibState()));
 }
 
 function send(ws, obj) {
@@ -270,6 +329,9 @@ function handleMessage(ws, msg) {
     case 'servo':
       for (const [name, angle] of Object.entries(msg.angles ?? {})) servos.setByName(name, angle);
       return;
+    case 'calib':
+      applyCalib(msg);
+      return broadcastState();
     case 'servoHome':
       servos.home();
       return broadcastState();

@@ -128,7 +128,27 @@ const driveJoy = new Joystick($('#joy-drive'), {
   onMove: () => tickControls(true),
   onEnd: () => tickControls(true),
 });
-const camJoy = new Joystick($('#joy-cam'));
+// Flechas de la cámara: mantener presionado = seguir moviendo
+const camDir = { x: 0, y: 0 };
+const DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
+$$('#dpad [data-dir]').forEach((b) => {
+  const [dx, dy] = DIRS[b.dataset.dir];
+  const on = (e) => {
+    e.preventDefault();
+    b.setPointerCapture?.(e.pointerId);
+    b.classList.add('pressed');
+    camDir.x = dx;
+    camDir.y = dy;
+    vibrate(8);
+  };
+  const off = () => {
+    if (!b.classList.contains('pressed')) return;
+    b.classList.remove('pressed');
+    if (camDir.x === dx && camDir.y === dy) camDir.x = camDir.y = 0;
+  };
+  b.addEventListener('pointerdown', on);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => b.addEventListener(ev, off));
+});
 
 const SELECTOR_PORT = 8081;
 
@@ -285,7 +305,18 @@ function applyState(s) {
   const first = !carState;
   carState = s;
   $('#car-name').textContent = s.name + (s.sim ? ' (simulación)' : '');
-  $$('#speed-seg button').forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === s.speedLevel));
+  $$('#speed-menu button').forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === s.speedLevel));
+  $('#speed-label').textContent = SPEED_NAMES[s.speedLevel] || `Nivel ${s.speedLevel}`;
+  if (s.calib) {
+    $$('[data-calib]').forEach((i) => (i.checked = !!s.calib[i.dataset.calib]));
+    if (resetCamOnState && s.servos) {
+      cam.pan = s.servos.pan ?? 90;
+      cam.tilt = s.servos.tilt ?? 90;
+      cam.sentPan = Math.round(cam.pan);
+      cam.sentTilt = Math.round(cam.tilt);
+      resetCamOnState = false;
+    }
+  }
   $$('#modes .mode').forEach((b) => b.classList.toggle('active', b.dataset.mode === s.mode));
   $('#tg-safety').classList.toggle('active', !!s.safety);
   $$('#led-modes button').forEach((b) => b.classList.toggle('active', b.dataset.led === s.leds.mode));
@@ -380,19 +411,18 @@ function tickControls(immediate) {
   if (immediate) return;
 
   // --- cámara (control por velocidad: mantener = seguir girando) ---
-  let cx = camJoy.x;
-  let cy = camJoy.y;
-  if (!camJoy.active && gp) {
+  let cx = camDir.x;
+  let cy = camDir.y;
+  const pressing = cx !== 0 || cy !== 0;
+  if (!pressing && gp) {
     cx = Math.abs(gp.rx) > 0.15 ? gp.rx : 0;
     cy = Math.abs(gp.ry) > 0.15 ? -gp.ry : 0;
   }
-  if (!camJoy.active && keys.size) {
+  if (!pressing && keys.size) {
     cx = (keys.has('arrowright') ? 1 : 0) - (keys.has('arrowleft') ? 1 : 0) || cx;
     cy = (keys.has('arrowup') ? 1 : 0) - (keys.has('arrowdown') ? 1 : 0) || cy;
   }
-  if (prefs.invertCam) cy = -cy;
-  if (prefs.invertPan) cx = -cx;
-  const rate = 110; // grados por segundo a tope
+  const rate = 90; // grados por segundo a tope
   const [pmin, pmax] = cam.limits.pan || [0, 180];
   const [tmin, tmax] = cam.limits.tilt || [0, 180];
   cam.pan = Math.min(pmax, Math.max(pmin, cam.pan + cx * rate * dt));
@@ -475,10 +505,32 @@ function doStop() {
   lastDriveSent = { x: 0, y: 0 };
 }
 
-$$('#speed-seg button').forEach((b) => {
+const SPEED_NAMES = { 1: 'Lento', 2: 'Normal', 3: 'Rápido' };
+const speedMenu = $('#speed-menu');
+$('#btn-speed').onclick = (e) => {
+  e.stopPropagation();
+  vibrate();
+  speedMenu.classList.toggle('hidden');
+};
+document.addEventListener('pointerdown', (e) => {
+  if (!speedMenu.contains(e.target) && e.target.closest('#btn-speed') === null) speedMenu.classList.add('hidden');
+});
+$$('#speed-menu button').forEach((b) => {
   b.onclick = () => {
     vibrate();
     car?.send({ t: 'speed', level: Number(b.dataset.speed) });
+    speedMenu.classList.add('hidden');
+  };
+});
+
+// Calibración (se guarda en el carro)
+let resetCamOnState = false;
+$$('[data-calib]').forEach((input) => {
+  input.onchange = () => {
+    vibrate();
+    resetCamOnState = true;
+    car?.send({ t: 'calib', [input.dataset.calib]: input.checked });
+    toast('Calibración guardada en el carro');
   };
 });
 $$('#modes .mode').forEach((b) => {
@@ -587,10 +639,6 @@ $('#in-bright').oninput = (e) => {
 
 // Ajustes
 $$('#quality-seg button').forEach((b) => (b.onclick = () => car?.send({ t: 'camera', profile: b.dataset.q })));
-$('#opt-invert-cam').checked = !!prefs.invertCam;
-$('#opt-invert-cam').onchange = (e) => store.setPref('invertCam', (prefs.invertCam = e.target.checked));
-$('#opt-invert-pan').checked = !!prefs.invertPan;
-$('#opt-invert-pan').onchange = (e) => store.setPref('invertPan', (prefs.invertPan = e.target.checked));
 $('#opt-vibrate').checked = prefs.vibrate !== false;
 $('#opt-vibrate').onchange = (e) => store.setPref('vibrate', (prefs.vibrate = e.target.checked));
 $('#opt-turn').value = prefs.turn;

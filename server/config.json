@@ -16,7 +16,7 @@
     "rightFront": { "forward": 7, "reverse": 6 },
     "rightRear":  { "forward": 5, "reverse": 4 },
     "invertLeft": false,
-    "invertRight": false,
+    "invertRight": true,
     "swapSides": false,
     "speedLevels": [0.4, 0.7, 1.0],
     "minDuty": 600,

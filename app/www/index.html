@@ -20,6 +20,8 @@
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-tilt" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-18 12 12)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12a9 9 0 0 1 3-6.7M21 12a9 9 0 0 1-3 6.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
       <symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 5l7 9H5z" fill="currentColor"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 16l4-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.6" fill="currentColor"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
       <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v2H3zM7 11h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="18.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="18.5" r="1.6" fill="currentColor"/></symbol>
@@ -129,10 +131,13 @@
 
     <!-- Centro inferior -->
     <div class="bottom-center">
-      <div class="seg" id="speed-seg">
-        <button data-speed="1">1</button>
-        <button data-speed="2" class="active">2</button>
-        <button data-speed="3">3</button>
+      <div class="speed-wrap">
+        <button class="speed-btn" id="btn-speed" aria-haspopup="menu"><svg><use href="#i-gauge"/></svg><span id="speed-label">Normal</span></button>
+        <div class="speed-menu hidden" id="speed-menu" role="menu">
+          <button data-speed="3" role="menuitem"><b>Rápido</b><small>Máxima potencia</small></button>
+          <button data-speed="2" role="menuitem"><b>Normal</b><small>Para manejar tranquilo</small></button>
+          <button data-speed="1" role="menuitem"><b>Lento</b><small>Para lugares pequeños o probar</small></button>
+        </div>
       </div>
       <button class="round horn" id="btn-horn" aria-label="Bocina"><svg><use href="#i-horn"/></svg></button>
       <button class="round stop" id="btn-stop">STOP</button>
@@ -142,10 +147,16 @@
       </div>
     </div>
 
-    <!-- Joystick de cámara -->
+    <!-- Flechas de la cámara -->
     <div class="pad pad-right">
-      <button class="icon-btn small cam-center" id="btn-cam-center" aria-label="Centrar cámara"><svg><use href="#i-center"/></svg></button>
-      <div class="joy joy-cam" id="joy-cam"><div class="joy-knob"></div><span class="joy-label">CÁMARA</span></div>
+      <div class="dpad" id="dpad">
+        <button class="dp up" data-dir="up" aria-label="Cámara arriba"><svg><use href="#i-arrow"/></svg></button>
+        <button class="dp left" data-dir="left" aria-label="Cámara a la izquierda"><svg><use href="#i-arrow"/></svg></button>
+        <button class="dp center" id="btn-cam-center" aria-label="Centrar cámara"><svg><use href="#i-center"/></svg></button>
+        <button class="dp right" data-dir="right" aria-label="Cámara a la derecha"><svg><use href="#i-arrow"/></svg></button>
+        <button class="dp down" data-dir="down" aria-label="Cámara abajo"><svg><use href="#i-arrow"/></svg></button>
+        <span class="joy-label">CÁMARA</span>
+      </div>
     </div>
 
     <!-- Panel de luces -->
@@ -180,11 +191,19 @@
         </div>
 
         <h3>Controles</h3>
-        <label class="switch"><input type="checkbox" id="opt-invert-cam" /><span>Invertir eje vertical de la cámara</span></label>
-        <label class="switch"><input type="checkbox" id="opt-invert-pan" /><span>Invertir eje horizontal de la cámara</span></label>
         <label class="switch"><input type="checkbox" id="opt-vibrate" checked /><span>Vibrar al tocar botones</span></label>
         <label class="field inline"><span>Sensibilidad de giro</span><input type="range" id="opt-turn" min="30" max="100" value="75" /></label>
         <p class="hint"><svg class="inline-ico"><use href="#i-gamepad"/></svg> Puedes conectar un control Bluetooth: palanca izquierda maneja, derecha mueve la cámara, A = bocina, B = STOP, LB/RB = velocidad.</p>
+
+        <h3>Calibración</h3>
+        <p class="hint">Si el carro no va hacia donde mueves el joystick, ajústalo aquí. Se guarda en el carro. Pruébalo con las ruedas en el aire.</p>
+        <p class="hint"><b>Joystick arriba → gira a la derecha:</b> invierte el lado derecho. <b>→ gira a la izquierda:</b> invierte el izquierdo. <b>→ va hacia atrás:</b> invierte los dos.</p>
+        <label class="switch"><input type="checkbox" data-calib="invertLeft" /><span>Invertir ruedas izquierdas</span></label>
+        <label class="switch"><input type="checkbox" data-calib="invertRight" /><span>Invertir ruedas derechas</span></label>
+        <label class="switch"><input type="checkbox" data-calib="swapSides" /><span>Intercambiar lado izquierdo y derecho</span></label>
+        <label class="switch"><input type="checkbox" data-calib="swapCam" /><span>Cámara: intercambiar flechas ↕ y ↔</span></label>
+        <label class="switch"><input type="checkbox" data-calib="invertPan" /><span>Cámara: invertir ← →</span></label>
+        <label class="switch"><input type="checkbox" data-calib="invertTilt" /><span>Cámara: invertir ↑ ↓</span></label>
 
         <h3><svg class="inline-ico"><use href="#i-wifi"/></svg> Wi-Fi del carro</h3>
         <p class="hint">Guarda aquí el punto de acceso de tu celular. La próxima vez que el carro encienda sin su Wi-Fi de siempre, se conectará solo a tu celular.</p>
